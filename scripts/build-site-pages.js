@@ -1740,6 +1740,7 @@ const EDITOR_COPY = Object.freeze({
 const EDITOR_SHARED = Object.freeze({
   jest: "Report 021's Jest result",
   limits: 'Limits',
+  runner: "On a Linux host whose system files reproduce the pinned base image, you can re-run these selected tasks with the public runner and your own API key. Runtime preparation has not been verified on other hosts. The key mode has not been run against a live key.",
   measure: 'Measure your own',
   send: "Send us your file: it's free. Rules files are welcome too.",
   run: 'Or run it yourself:',
@@ -1845,7 +1846,7 @@ function editorPage(editor) {
     + p(source) + editorTable(report.other, rows, { dropTopic: true }) + p(ceiling)
     + (editor === 'windsurf' ? p(report.second) : '') + '</section>'
     + (editor !== 'cursor' ? '<section>' + h(EDITOR_SHARED.jest) + '<p><a href="/reports/021/">' + esc(report.opener) + '</a></p></section>' : '')
-    + '<section>' + h(EDITOR_SHARED.limits) + '<ul>' + report.limits.map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></section>'
+    + '<section>' + h(EDITOR_SHARED.limits) + '<ul>' + [...report.limits, EDITOR_SHARED.runner].map(s => '<li>' + esc(s) + '</li>').join('') + '</ul></section>'
     + '<section>' + h(EDITOR_SHARED.measure)
     + '<p><a href="/measure/">' + esc(EDITOR_SHARED.send) + '</a></p>'
     + '<p>' + esc(EDITOR_SHARED.run) + ' <a href="/try-it/">' + esc(EDITOR_SHARED.try) + '</a></p>'

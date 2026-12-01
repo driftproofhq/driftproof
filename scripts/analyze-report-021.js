@@ -515,7 +515,7 @@ const BODY_TEMPLATE =
 "\n" +
 "<h2>What you cannot reproduce yet</h2>\n" +
 "<ul>\n" +
-"<li>Re-running the models needs the runner, which arrives with a later release.</li>\n" +
+"<li>On a Linux host whose system files reproduce the pinned base image, you can re-run the selected model attempts with the public runner and your own API key. New results can differ from the published values. See the report folder's <a href=\"https://github.com/driftproofhq/driftproof/tree/main/receipts/report-021#re-run-the-models\">Re-run the models instructions</a>. Runtime preparation has not been verified on other hosts. The key mode has not been run against a live key.</li>\n" +
 "<li>Model output varies between runs. A re-run should land within the ranges, not repeat each attempt.</li>\n" +
 "<li>The models are fixed versions: <code>claude-haiku-5-5</code> and <code>claude-sonnet-5-5</code>, with <code>claude-opus-5-5</code> as judge. They can be retired, and service behaviour can change.</li>\n" +
 "<li>The test environment is a 444 MB pinned image (digest <code>5509c354…</code>, Claude Code 2.1.287). A rebuild may not match byte for byte.</li>\n" +

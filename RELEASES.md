@@ -8,6 +8,28 @@ makes this one a record.
 
 ---
 
+## v0.32.0 - 2026-11-30
+
+### What's new
+
+- Adds a public runner, with a spending cap and a sandboxed stub dry run, for Report 021. The key mode has not been run against a live key.
+- **Report 021 and the editor pages point to the runner.** /reports/021/, /cursor/, /copilot/ and /windsurf/ now say who can re-run the selected model attempts (a Linux host whose system files reproduce the pinned base image, with the public runner and your own API key) and link to the instructions in the report folder.
+
+### Known open
+
+- **The runner's key mode has not been run against a live key.** Its tests use a stub model only. Runtime preparation has been verified only on our own host.
+- **The cost estimate is not an invoice.** The runner refuses to start when the estimate plus its largest single reservation is above your `--max-usd` cap, and it stops new calls when the next one cannot fit. A call already running can go past the cap.
+- **The plugin directory still serves v0.25.0.** Anthropic's plugin directory is holding the Driftproof plugin for review. Our own marketplace serves this release: `claude plugin marketplace add driftproofhq/driftproof`, then `claude plugin install driftproof@driftproofhq`.
+
+### Engineering log
+
+- Merged since 0.31.0: PR 857 (846: Report 021 runner), PR 859 (858: the runner line on Report 021 and the editor pages), PR 861 (860: spec 846's one-time file-list check retired after merge, as its spec prescribes).
+- The runner's study code is in new files only. Every existing `lib/` and `bin/` file, the default repository profile and contract hash, and the published offline checker's checking logic are unchanged. Its public files come only from an explicit list.
+- Runner prices checked against Anthropic's pricing page on 27 Nov 2026: Haiku 5.5 USD 0.10 / 0.50 per million input / output tokens up to 100,000 prompt tokens and 0.50 / 2.50 above it (the runner applies the higher tier to every call); Sonnet 5.5 USD 2 / 10 with no long-context tier; Opus 5.5 (judge) USD 4 / 20. All match runner-costs.json and the runner. The estimate prices cache writes at 1.25 times the input rate; the pricing page lists 1-hour cache writes at 2 times. No number was changed.
+- Follow-ups: release-log entries for 0.31.0 and 0.32.0; PR 854 F-1 and F-2, PR 856 F-1; review findings on PRs 845, 849 and 851; tests/build-sitemap.test.js on dev; the runner's last low review findings; PR 857 F-1 to F-3; PR 861 F-1 to F-3 (the sandbox plants now run only where the runtime profile is set, a leftover skip-summary branch, a source-reading guard test).
+
+---
+
 ## v0.31.0 - 2026-11-26
 
 ### What's new

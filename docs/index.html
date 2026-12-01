@@ -47,7 +47,7 @@
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Node.js 22+",
   "url": "https://driftproofhq.com/",
-  "softwareVersion": "0.31.0",
+  "softwareVersion": "0.32.0",
   "downloadUrl": "https://www.npmjs.com/package/driftproof",
   "author": {
     "@id": "https://driftproofhq.com/#organization"
@@ -181,7 +181,7 @@
 <ul class="finding-caveats">
 <li><b data-stat="latest_point_1_lead">What we found.</b> <span data-stat="latest_point_1_text">With the file, Sonnet's tests caught every planted bug in 2.5% of attempts against 65.8% with no file (share of attempts that caught every bug), and caught 9.5 points fewer of the planted bugs, 85.3% against 94.8% (share of planted bugs caught).</span></li>
 <li><b data-stat="latest_point_2_lead">What the comparison means.</b> <span data-stat="latest_point_2_text">Each rules file was given to the model as always-on text. The editors decide for themselves when to attach a rule, and they add their own instructions; we reproduce neither.</span></li>
-<li><b data-stat="latest_point_3_lead">Re-running models.</b> <span data-stat="latest_point_3_text">Re-running the models needs the runner, which arrives with a later release.</span></li>
+<li><b data-stat="latest_point_3_lead">Re-running models.</b> <span data-stat="latest_point_3_text">On a Linux host whose system files reproduce the pinned base image, you can re-run the selected model attempts with the public runner and your own API key. New results can differ from the published values. See the report folder's Re-run the models instructions. Runtime preparation has not been verified on other hosts. The key mode has not been run against a live key.</span></li>
 </ul>
 <p class="finding-link"><a class="cta" href="/reports/021/">Read the report</a></p>
 </aside>
@@ -388,10 +388,10 @@ export CLAUDE_PROVIDER=api
 read -rsp "Anthropic API key: " ANTHROPIC_API_KEY &amp;&amp; export ANTHROPIC_API_KEY
 npx driftproof run my-skill --models claude-haiku-4-5
 cat receipts/*.summary.md              # read the receipt + human summary</code></pre>
-<p>Wire it into a repository with the <a href="https://github.com/driftproofhq/driftproof#verification-in-ci-github-action--badge">GitHub Action</a> (<code>uses: driftproofhq/driftproof@v0.31.0</code>): it re-runs the suite on every push, uploads the receipts, and fails the job when a case separated downward. <code>driftproof badge</code> turns a receipt into a badge that carries the model and the date it was measured.</p>
+<p>Wire it into a repository with the <a href="https://github.com/driftproofhq/driftproof#verification-in-ci-github-action--badge">GitHub Action</a> (<code>uses: driftproofhq/driftproof@v0.32.0</code>): it re-runs the suite on every push, uploads the receipts, and fails the job when a case separated downward. <code>driftproof badge</code> turns a receipt into a badge that carries the model and the date it was measured.</p>
 <p>Copy the <a href="https://github.com/driftproofhq/driftproof/blob/main/examples/workflows/driftproof-pr.yml">pull request workflow</a> into <code>.github/workflows/</code> and add an <code>ANTHROPIC_API_KEY</code> repository secret. It checks changed skills and rules files with test cases, then updates a receipt table on each push. The budget is shared across files. Files without cases are named as not measured.</p>
 <p>The step that matters, with its settings:</p>
-<pre><code class="language-yaml">uses: driftproofhq/driftproof@v0.31.0
+<pre><code class="language-yaml">uses: driftproofhq/driftproof@v0.32.0
 with:
   api-key: ${{ secrets.ANTHROPIC_API_KEY }}
   placebo: 'true'

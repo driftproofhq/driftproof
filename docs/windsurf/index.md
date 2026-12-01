@@ -30,6 +30,7 @@ On the second measure, the share of hidden tests passed, one comparison cleared 
 - Not run inside Cursor, Copilot or Windsurf. Each rules file was given to the model as always-on text. The editors decide for themselves when to attach a rule, and they add their own instructions; we reproduce neither.
 - Two Claude models only: Claude Haiku 5.5 and Claude Sonnet 5.5, through Claude Code. Other models may react differently.
 - Single-turn tasks. One prompt per attempt, in a small starter project. There was no back-and-forth with a person.
+- On a Linux host whose system files reproduce the pinned base image, you can re-run these selected tasks with the public runner and your own API key. Runtime preparation has not been verified on other hosts. The key mode has not been run against a live key.
 
 ## Measure your own
 

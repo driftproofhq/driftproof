@@ -7,7 +7,7 @@ Canonical: <https://driftproofhq.com/reports/021/>
 - **What we tested.** We gave Claude a Jest rules file from the awesome-cursorrules list and asked it to write tests for 12 small projects with bugs planted in them.
 - **What we found.** With the file, Sonnet's tests caught every planted bug in 2.5% of attempts against 65.8% with no file (share of attempts that caught every bug), and caught 9.5 points fewer of the planted bugs, 85.3% against 94.8% (share of planted bugs caught).
 - **What the comparison means.** Each rules file was given to the model as always-on text. The editors decide for themselves when to attach a rule, and they add their own instructions; we reproduce neither.
-- **Re-running models.** Re-running the models needs the runner, which arrives with a later release.
+- **Re-running models.** On a Linux host whose system files reproduce the pinned base image, you can re-run the selected model attempts with the public runner and your own API key. New results can differ from the published values. See the report folder's Re-run the models instructions. Runtime preparation has not been verified on other hosts. The key mode has not been run against a live key.
 
 Report 021: Rules-file quality, claude-haiku-5-5, claude-sonnet-5-5
 
@@ -129,7 +129,7 @@ On the second measure, the share of hidden tests passed, one comparison cleared 
 
 ## What you cannot reproduce yet
 
-- Re-running the models needs the runner, which arrives with a later release.
+- On a Linux host whose system files reproduce the pinned base image, you can re-run the selected model attempts with the public runner and your own API key. New results can differ from the published values. See the report folder's [Re-run the models instructions](https://github.com/driftproofhq/driftproof/tree/main/receipts/report-021#re-run-the-models). Runtime preparation has not been verified on other hosts. The key mode has not been run against a live key.
 - Model output varies between runs. A re-run should land within the ranges, not repeat each attempt.
 - The models are fixed versions: `claude-haiku-5-5` and `claude-sonnet-5-5`, with `claude-opus-5-5` as judge. They can be retired, and service behaviour can change.
 - The test environment is a 444 MB pinned image (digest `5509c354…`, Claude Code 2.1.287). A rebuild may not match byte for byte.
