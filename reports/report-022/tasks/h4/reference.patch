@@ -1,0 +1,94 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..b8440a6 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -856,6 +857,69 @@ class BoolParamType(ParamType[bool]):
+         return "BOOL"
+ 
+ 
++class Duration(ParamType[int]):
++    """The Duration type converts a length of time such as ``90s``, ``15m``,
++    ``2h``, ``1d``, ``2w`` or a combination such as ``1h30m`` into a whole
++    number of seconds (an ``int``).
++
++    Every number needs a unit: ``s`` seconds, ``m`` minutes, ``h`` hours,
++    ``d`` days, ``w`` weeks. Bare numbers and fractions such as ``1.5m`` are
++    rejected, so are zero and anything longer than 365 days.
++
++    .. versionadded:: 8.6
++    """
++
++    name = "duration"
++
++    _units = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
++    _full_re = re.compile(r"(?:\d+[smhdw])+")
++    _part_re = re.compile(r"(\d+)([smhdw])")
++    max_seconds = 365 * 86400
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        if isinstance(value, int) and not isinstance(value, bool):
++            seconds = value
++        else:
++            text = str(value).strip().lower()
++
++            if not self._full_re.fullmatch(text):
++                self.fail(
++                    _(
++                        "{value!r} is not a duration. Use whole numbers with a"
++                        " unit (s, m, h, d, w), for example 90s, 15m or 1h30m."
++                    ).format(value=value),
++                    param,
++                    ctx,
++                )
++
++            seconds = sum(
++                int(n) * self._units[u] for n, u in self._part_re.findall(text)
++            )
++
++        if seconds <= 0:
++            self.fail(
++                _("{value!r} is not a duration longer than zero.").format(
++                    value=value
++                ),
++                param,
++                ctx,
++            )
++
++        if seconds > self.max_seconds:
++            self.fail(
++                _("{value!r} is longer than 365 days.").format(value=value),
++                param,
++                ctx,
++            )
++
++        return seconds
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class UUIDParameterType(ParamType[uuid.UUID]):
+     name = "uuid"
+ 

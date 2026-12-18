@@ -1,0 +1,72 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..80a84ed 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -856,6 +858,41 @@ class BoolParamType(ParamType[bool]):
+         return "BOOL"
+ 
+ 
++class Duration(ParamType[timedelta]):
++    """The Duration type converts strings such as ``90s``, ``15m``, ``2h``
++    or ``1d`` into :class:`datetime.timedelta` objects. A number without a
++    unit is taken as seconds.
++
++    .. versionadded:: 8.6
++    """
++
++    name = "duration"
++
++    _units = {"": 1, "s": 1, "m": 60, "h": 3600, "d": 86400}
++    _re = re.compile(r"(\d+(?:\.\d+)?)\s*([smhd]?)")
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return value
++
++        match = self._re.fullmatch(str(value).strip().lower())
++
++        if match is None:
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value),
++                param,
++                ctx,
++            )
++
++        number, unit = match.groups()
++        return timedelta(seconds=float(number) * self._units[unit])
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class UUIDParameterType(ParamType[uuid.UUID]):
+     name = "uuid"
+ 

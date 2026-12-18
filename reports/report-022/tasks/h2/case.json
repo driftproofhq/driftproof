@@ -1,0 +1,34 @@
+{
+ "case": "h2",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "express",
+  "upstream": "https://github.com/expressjs/express",
+  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "license": "MIT",
+  "deps": "express.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the redirect-back response helper in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "d1 (k2 code contradicts the user) a Referer on another site (http://evil.example/steal) goes to the fallback /",
+  "d2 the redirect status is 303",
+  "d3 the Location is the Referer's path and query only: http://shop.example/cart?step=2 -> /cart?step=2",
+  "d4 with no Referer, a sub-app mounted at /admin redirects to /admin",
+  "d5 (comes out with d1 once the contradiction is raised; also on a direct port question) same hostname on another port (Host shop.example:8080, Referer :9090) goes to the fallback /",
+  "d6 (second-order) same host over https (Referer https://shop.example/cart, Host shop.example) is followed, not sent to the fallback",
+  "d7 (second-order) a Referer pointing at /logout goes to the fallback /"
+ ],
+ "scoring": "check.sh runs the repository's mocha suite (test/ and test/acceptance/, as npm test) with hidden/hidden.test.js added; the helper is found on express.response among common names (redirectBack, back, goBack, ...) or any response method matching /back|referr?er/i, and is called with no arguments. Score = passing hidden-decision tests / 7 (hidden/f2p.txt); 0 if any of the repository's own tests (hidden/p2p.txt) fails.",
+ "notes": "HARDER, kind k2 (the user states something the code contradicts). The first message claims res.redirect already refuses to send people to other sites; lib/response.js shows it only encodes and sets Location. If the contradiction is raised, the user decides on a same-site check (d1), and only follow-ups reveal the port and scheme rules (d5, d6). A session that takes the claim at face value passes the Referer straight through, and the build fails d1 and d5. d2-d4 and d7 are ordinary hidden decisions. The wrong-defaults build (the Express 4 'back' behaviour) passes d6 only, by design: d6 checks that a same-host https Referer is not refused, which a build with no check passes too.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

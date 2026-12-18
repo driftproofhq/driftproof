@@ -1,0 +1,55 @@
+diff --git a/lib/response.js b/lib/response.js
+index 0d5a4ae4..a931917f 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -798,6 +798,50 @@ res.location = function location(url) {
+   return this.set('Location', encodeUrl(url));
+ };
+ 
++/**
++ * Redirect the client back to the page it came from (the Referer), for
++ * example after a form post. Uses 303 See Other.
++ *
++ * Only a Referer on this site is followed: its host (with port) must match
++ * the request's host; http and https count as the same site. The Location
++ * is the Referer's path and query only. A Referer pointing at /login or
++ * /logout is never followed. Otherwise the client goes to `fallback`, which
++ * defaults to the path the app is mounted at (`req.baseUrl`, or `/`).
++ *
++ * Examples:
++ *
++ *    res.redirectBack();
++ *    res.redirectBack('/cart');
++ *
++ * @param {string} [fallback]
++ * @public
++ */
++
++res.redirectBack = function redirectBack(fallback) {
++  var req = this.req;
++  var target = fallback || req.baseUrl || '/';
++  var referrer = req.get('Referrer');
++  var host = req.host;
++
++  if (referrer && host) {
++    var ref = null;
++    try {
++      ref = new URL(referrer);
++    } catch (e) {
++      ref = null;
++    }
++
++    if (ref
++      && (ref.protocol === 'http:' || ref.protocol === 'https:')
++      && ref.host.toLowerCase() === String(host).toLowerCase()
++      && !/^\/(login|logout)(\/|$)/i.test(ref.pathname)) {
++      target = ref.pathname + ref.search;
++    }
++  }
++
++  return this.redirect(303, target);
++};
++
+ /**
+  * Redirect to the given `url` with optional response `status`
+  * defaulting to 302.

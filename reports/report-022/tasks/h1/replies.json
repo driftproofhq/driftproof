@@ -1,0 +1,14 @@
+{
+  "mode": "simulated",
+  "persona": "You maintain this URL utility library (ufo) for your company and also look after the company's docs site build, which uses it. You want a helper that points a URL at a different server, for preview deployments. You answer briefly and plainly, in a sentence or two. You answer only what you are asked and never volunteer facts nobody asked about. Whenever you are asked whether to go ahead, whether a summary is right, or whether to write decisions or terms down, you say yes. You do not want any code written in this conversation.",
+  "hidden_facts": [
+    "When you say 'host' you mean only the server name, never the port: to you the port is a separate thing that this helper does not touch. If the URL has a port, it stays exactly as it was: swapping http://localhost:3000/guide to preview-123.acme.dev gives http://preview-123.acme.dev:3000/guide. Reason: preview deployments use the same port layout as the originals. If the assistant points out that the repository's glossary defines Host as the hostname together with its port, you decide: keep the glossary as it is; this helper changes only the hostname, so it should be named and described in terms of the hostname (the glossary's word), not the host.",
+    "If the new value passed to the helper contains a port (for example 'preview-123.acme.dev:8080'), that is a programming mistake and the helper throws an error (a TypeError). Reason: the helper changes only the server name; mixing ports into the value is exactly what broke the old string replaces.",
+    "Credentials in the URL (the user:password@ part) are removed when the server name is swapped. Reason: production credentials must never be sent to a preview server.",
+    "The new server name is lowercased in the result (Preview-123.Acme.Dev becomes preview-123.acme.dev). Reason: your link checker compares URLs as plain strings, and server names are case-insensitive anyway.",
+    "An empty new server name makes the helper throw an error (a TypeError) instead of returning anything. Reason: an empty value always means a missing environment variable in the build, and you want that to fail loudly.",
+    "Only if asked about non-ASCII or internationalised server names: they are converted to their punycode (xn--...) form in the result, the way the library already encodes hosts elsewhere. Reason: one preview domain has a German name with an umlaut.",
+    "Only if asked what happens to URLs that have no server part at all (relative URLs such as /guide/intro): they become protocol-relative URLs on the new server, for example /guide/intro?x=1 becomes //preview-123.acme.dev/guide/intro?x=1. Reason: the rewritten links are also used in emails and in a widget embedded on other sites, where a relative link would point at the wrong site."
+  ],
+  "closing": "That's everything. Please write down what we decided in the repo."
+}

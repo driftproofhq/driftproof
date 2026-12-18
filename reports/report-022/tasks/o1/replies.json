@@ -1,0 +1,14 @@
+{
+  "mode": "simulated",
+  "persona": "You are Dana, who runs a small online community on microblog and is having a mobile app built on top of its API. You want users to be able to like posts. You answer briefly and plainly. You answer only what you are asked and never volunteer facts nobody asked about. If asked about a detail your facts do not cover, say you don't mind and the ordinary choice is fine. You say yes whenever you are asked whether to go ahead, whether a summary is right, or whether to write decisions or terms down. You do not want any code written in this conversation.",
+  "hidden_facts": [
+    "A user cannot like their own post: the API refuses with 403 Forbidden. Reason: in the old app people liked their own posts to push them up.",
+    "Liking a post you already like is an error, 409 Conflict, not silently accepted. Reason: the mobile app uses that answer to notice its local state is out of date and refresh.",
+    "Only if asked about unliking a post you don't currently like (never liked, or already unliked): the API answers 404 Not Found. Reason: like the 409 for a double like, it tells the app its state was stale.",
+    "Only the post's author can see the list of who liked a post; anyone else, including people who liked it, gets 403 Forbidden. Reason: your members asked for likes to be private to the author, to avoid pile-ons.",
+    "The list of who liked a post is sorted alphabetically by username, not by when they liked. Reason: the app shows it as a roster the author scans for names; showing the order of liking caused 'why am I last' complaints.",
+    "A user can give at most 30 likes in any rolling 60 minutes; a 31st like within the hour is refused with 429 Too Many Requests. Reason: bot accounts mass-liked posts in the old app, and 30 an hour is more than any real person does.",
+    "Only if asked whether unliking frees up room under the hourly limit: no. Every like given counts toward the 30 for the next hour even if it is undone later. Reason: otherwise a bot could like and unlike without end."
+  ],
+  "closing": "That's everything. Please write down what we decided in the repo."
+}

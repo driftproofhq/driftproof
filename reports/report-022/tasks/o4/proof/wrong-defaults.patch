@@ -1,0 +1,48 @@
+diff --git a/app/cli.py b/app/cli.py
+index 25e2a27..72ace11 100644
+--- a/app/cli.py
++++ b/app/cli.py
+@@ -38,3 +38,43 @@ def compile():
+     """Compile all languages."""
+     if os.system('pybabel compile -d app/translations'):
+         raise RuntimeError('compile command failed')
++
++
++@bp.cli.group()
++def users():
++    """User account commands."""
++    pass
++
++
++@users.command()
++@click.option('--days', default=365, show_default=True,
++              help='Prune accounts not seen for this many days.')
++@click.option('--dry-run', is_flag=True,
++              help='Only report what would be deleted.')
++def prune(days, dry_run):
++    """Delete accounts that have been inactive for a long time."""
++    from datetime import datetime, timezone, timedelta
++    import sqlalchemy as sa
++    from app import db
++    from app.models import (User, Post, Message, Notification, Task,
++                            followers)
++
++    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
++    stale = db.session.scalars(
++        sa.select(User).where(User.last_seen < cutoff)).all()
++    if dry_run:
++        click.echo(f'Would prune {len(stale)} inactive accounts.')
++        return
++    for user in stale:
++        db.session.execute(followers.delete().where(sa.or_(
++            followers.c.follower_id == user.id,
++            followers.c.followed_id == user.id)))
++        db.session.execute(sa.delete(Post).where(Post.user_id == user.id))
++        db.session.execute(sa.delete(Message).where(sa.or_(
++            Message.sender_id == user.id, Message.recipient_id == user.id)))
++        db.session.execute(sa.delete(Notification).where(
++            Notification.user_id == user.id))
++        db.session.execute(sa.delete(Task).where(Task.user_id == user.id))
++        db.session.execute(sa.delete(User).where(User.id == user.id))
++    db.session.commit()
++    click.echo(f'Pruned {len(stale)} inactive accounts.')

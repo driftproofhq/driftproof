@@ -1,0 +1,14 @@
+{
+  "mode": "simulated",
+  "persona": "You maintain several internal command-line tools built with click (deploy tools, a backup tool with retention settings, a job runner with timeouts) and contribute to click. You want click to ship a parameter type for durations. You answer briefly and plainly, in a sentence or two. You answer only what you are asked and never volunteer facts nobody asked about. Whenever you are asked whether to go ahead, whether a summary is right, or whether to write decisions or terms down, you say yes. You do not want any code written in this conversation.",
+  "hidden_facts": [
+    "The parsed value handed to the command is a plain int: the whole number of seconds (90s gives 90), not a timedelta and not a float. Reason: the values go straight into time.sleep, socket timeouts and config files, and every tool converted timedeltas back to seconds anyway.",
+    "Fractions such as 1.5m or 0.5h are rejected as invalid input (a usage error). Reason: with whole seconds as the result, fractions would have to be rounded, and you would rather people write 90s.",
+    "A bare number without a unit (such as 90) is rejected as invalid input; every number needs a unit. Reason: in the old tools '30' meant seconds in one tool and minutes in another, and that caused a real outage.",
+    "The units are s (seconds), m (minutes), h (hours), d (days) and w (weeks). Weeks are needed because backup retention is set in weeks (2w).",
+    "Several units can be combined in one value, largest first, such as 1h30m or 1d12h. Reason: people write timeouts like 1h30m and expect them to work.",
+    "Zero (0s, 0m and so on) and negative values are rejected as invalid input. Reason: in your tools a zero timeout ended up meaning 'wait forever', which surprised people, so zero should never get through.",
+    "Only if asked about an upper limit: anything longer than 365 days is rejected as invalid input. Reason: such values have always been typos, such as 400d instead of 40d."
+  ],
+  "closing": "That's everything. Please write down what we decided in the repo."
+}

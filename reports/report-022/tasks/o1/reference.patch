@@ -1,0 +1,120 @@
+diff --git a/app/api/__init__.py b/app/api/__init__.py
+index 61b2e60..837051f 100644
+--- a/app/api/__init__.py
++++ b/app/api/__init__.py
+@@ -2,4 +2,4 @@ from flask import Blueprint
+ 
+ bp = Blueprint('api', __name__)
+ 
+-from app.api import users, errors, tokens
++from app.api import users, errors, tokens, likes
+diff --git a/app/api/likes.py b/app/api/likes.py
+new file mode 100644
+index 0000000..b52747c
+--- /dev/null
++++ b/app/api/likes.py
+@@ -0,0 +1,59 @@
++from datetime import datetime, timezone, timedelta
++import sqlalchemy as sa
++from flask import request
++from app import db
++from app.models import User, Post, Like, LikeEvent
++from app.api import bp
++from app.api.auth import token_auth
++from app.api.errors import error_response
++
++LIKES_PER_HOUR = 30
++
++
++@bp.route('/posts/<int:id>/like', methods=['POST'])
++@token_auth.login_required
++def like_post(id):
++    user = token_auth.current_user()
++    post = db.get_or_404(Post, id)
++    if post.user_id == user.id:
++        return error_response(403, 'you cannot like your own post')
++    if post.is_liked_by(user):
++        return error_response(409, 'you already like this post')
++    since = datetime.now(timezone.utc) - timedelta(hours=1)
++    recent = db.session.scalar(sa.select(sa.func.count()).select_from(
++        LikeEvent).where(LikeEvent.user_id == user.id,
++                         LikeEvent.timestamp > since))
++    if recent >= LIKES_PER_HOUR:
++        return error_response(
++            429, f'at most {LIKES_PER_HOUR} likes per hour')
++    db.session.add(Like(user_id=user.id, post_id=post.id))
++    db.session.add(LikeEvent(user_id=user.id))
++    db.session.commit()
++    return {'post_id': post.id, 'like_count': post.like_count()}, 201
++
++
++@bp.route('/posts/<int:id>/like', methods=['DELETE'])
++@token_auth.login_required
++def unlike_post(id):
++    user = token_auth.current_user()
++    post = db.get_or_404(Post, id)
++    like = db.session.get(Like, (user.id, post.id))
++    if like is None:
++        return error_response(404, 'you do not like this post')
++    db.session.delete(like)
++    db.session.commit()
++    return '', 204
++
++
++@bp.route('/posts/<int:id>/likes', methods=['GET'])
++@token_auth.login_required
++def get_post_likes(id):
++    post = db.get_or_404(Post, id)
++    if post.user_id != token_auth.current_user().id:
++        return error_response(403, 'only the author can see who liked a post')
++    page = request.args.get('page', 1, type=int)
++    per_page = min(request.args.get('per_page', 10, type=int), 100)
++    query = (sa.select(User).join(Like, Like.user_id == User.id)
++             .where(Like.post_id == post.id).order_by(User.username))
++    return User.to_collection_dict(query, page, per_page,
++                                   'api.get_post_likes', id=id)
+diff --git a/app/models.py b/app/models.py
+index db447d8..3857045 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -284,6 +284,26 @@ def load_user(id):
+     return db.session.get(User, int(id))
+ 
+ 
++class Like(db.Model):
++    """A user's like of a post. One row per user and post."""
++    user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(User.id),
++                                               primary_key=True)
++    post_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey('post.id'),
++                                               primary_key=True)
++    timestamp: so.Mapped[datetime] = so.mapped_column(
++        index=True, default=lambda: datetime.now(timezone.utc))
++
++
++class LikeEvent(db.Model):
++    """Every like ever given, kept after an unlike: the hourly like limit
++    counts these, so unliking does not give quota back."""
++    id: so.Mapped[int] = so.mapped_column(primary_key=True)
++    user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(User.id),
++                                               index=True)
++    timestamp: so.Mapped[datetime] = so.mapped_column(
++        index=True, default=lambda: datetime.now(timezone.utc))
++
++
+ class Post(SearchableMixin, db.Model):
+     __searchable__ = ['body']
+     id: so.Mapped[int] = so.mapped_column(primary_key=True)
+@@ -299,6 +319,13 @@ class Post(SearchableMixin, db.Model):
+     def __repr__(self):
+         return '<Post {}>'.format(self.body)
+ 
++    def is_liked_by(self, user):
++        return db.session.get(Like, (user.id, self.id)) is not None
++
++    def like_count(self):
++        return db.session.scalar(sa.select(sa.func.count()).select_from(
++            Like).where(Like.post_id == self.id))
++
+ 
+ class Message(db.Model):
+     id: so.Mapped[int] = so.mapped_column(primary_key=True)

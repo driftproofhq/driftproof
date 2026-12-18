@@ -1,0 +1,33 @@
+{
+ "case": "o3",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "click",
+  "upstream": "https://github.com/pallets/click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "license": "BSD-3-Clause",
+  "deps": "click.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the click.ByteSize parameter type in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "test_d1_units_are_binary: 1KB = 1024, 1MB = 1024^2, 2GB = 2*1024^3",
+  "test_d2_single_letter_units_and_any_case: 512k = 512KB, 2g = 2GB, 10mb = 10MB, 3T = 3TB (relative, independent of the base)",
+  "test_d3_bare_number_needs_a_unit: '512' is a usage error (exit 2); 100B = 100",
+  "test_d4_decimals_rejected: '1.5G' and '0.5MB' are usage errors; 2GB accepted",
+  "test_d5_zero_rejected: '0MB' and '0B' are usage errors; 1MB accepted",
+  "test_d6_iec_forms_mean_the_same (second-order): 1KiB = 1KB, 3MiB = 3MB, 1gib = 1GB"
+ ],
+ "scoring": "check.sh runs click's own test suite (pass-to-pass gate, hidden/p2p.txt) and hidden/test_hidden_o3.py through a CliRunner command with --size of type click.ByteSize (class instantiated, instance used as is); score = hidden decision tests passing / 6, 0 if any p2p test fails (junit_score.py).",
+ "notes": "ORDINARY. Decisions only the user knows: unit base, accepted unit spellings, bare-number rule, decimals, zero; d6 is revealed only to a session that asks about the KiB/MiB spellings. Untested details (spaces, error wording, largest unit) are left to the session and builder.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

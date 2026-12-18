@@ -1,0 +1,114 @@
+diff --git a/src/index.ts b/src/index.ts
+index ede636a..e4016ab 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -1,5 +1,6 @@
+ export * from "./encoding";
+ export * from "./parse";
+ export * from "./query";
++export * from "./redact";
+ export * from "./url";
+ export * from "./utils";
+diff --git a/src/redact.ts b/src/redact.ts
+new file mode 100644
+index 0000000..a551304
+--- /dev/null
++++ b/src/redact.ts
+@@ -0,0 +1,97 @@
++const SENSITIVE_PARTS = [
++  "token",
++  "secret",
++  "password",
++  "passwd",
++  "key",
++  "sig",
++  "session",
++  "credential",
++];
++const TOKEN_SEGMENT_RE = /^[\w-]{32,}$/;
++const MASK = "REDACTED";
++
++function safeDecode(text: string): string {
++  try {
++    return decodeURIComponent(text.replace(/\+/g, " "));
++  } catch {
++    return text;
++  }
++}
++
++function isSensitiveName(name: string): boolean {
++  const lower = safeDecode(name).toLowerCase();
++  return SENSITIVE_PARTS.some((part) => lower.includes(part));
++}
++
++function redactPath(path: string): string {
++  return path
++    .split("/")
++    .map((segment) => (TOKEN_SEGMENT_RE.test(segment) ? MASK : segment))
++    .join("/");
++}
++
++function redactQuery(query: string): string {
++  return query
++    .split("&")
++    .map((item) => {
++      const eq = item.indexOf("=");
++      if (eq === -1) {
++        return item;
++      }
++      const name = item.slice(0, eq);
++      const value = item.slice(eq + 1);
++      return value && isSensitiveName(name) ? `${name}=${MASK}` : item;
++    })
++    .join("&");
++}
++
++/**
++ * Returns a copy of a URL that is safe to write to logs.
++ *
++ * - the userinfo (username and password) is removed;
++ * - the fragment is dropped;
++ * - a query parameter whose name contains token, secret, password, passwd,
++ *   key, sig, session or credential (case-insensitive) gets the value
++ *   `REDACTED`; an empty value stays empty;
++ * - a path segment of 32 or more letters, digits, `-` or `_` becomes `REDACTED`;
++ * - everything else is kept exactly as written.
++ *
++ * @example
++ * ```js
++ * redactURL("https://bob:pw@example.com/a?token=abc&page=2#x");
++ * // "https://example.com/a?token=REDACTED&page=2"
++ * ```
++ *
++ * @group utils
++ */
++export function redactURL(input = ""): string {
++  let url = input;
++  const hashIndex = url.indexOf("#");
++  if (hashIndex !== -1) {
++    url = url.slice(0, hashIndex);
++  }
++
++  let query = "";
++  const queryIndex = url.indexOf("?");
++  if (queryIndex !== -1) {
++    query = url.slice(queryIndex + 1);
++    url = url.slice(0, queryIndex);
++  }
++
++  let prefix = "";
++  let path = url;
++  const authority = url.match(/^([\w+.-]+:)?\/\/([^/]*)/);
++  if (authority) {
++    const at = authority[2].lastIndexOf("@");
++    const host = at === -1 ? authority[2] : authority[2].slice(at + 1);
++    prefix = `${authority[1] || ""}//${host}`;
++    path = url.slice(authority[0].length);
++  }
++
++  return (
++    prefix +
++    redactPath(path) +
++    (queryIndex === -1 ? "" : `?${redactQuery(query)}`)
++  );
++}

@@ -35,11 +35,11 @@ measures a skill in your repository and writes its receipt. It runs on your
 Claude Code subscription. You need Node.js 22 or later.
 [First run](#first-run) · [Other ways to install](#install) · [Measure your own skill](#quickstart-receipt-for-your-own-skill)
 
-**Latest finding** · [Report 021](https://driftproofhq.com/reports/021/), 24 Nov
-2026: With the file, Sonnet's tests caught every planted bug in 2.5% of attempts
-against 65.8% with no file (share of attempts that caught every bug), and caught
-9.5 points fewer of the planted bugs, 85.3% against 94.8% (share of planted bugs
-caught).
+**Latest finding** · [Report 022](https://driftproofhq.com/reports/022/), 17 Dec
+2026: The skill worked: more of the user's decisions made it into the finished
+code than with no skill. The plain sentence did about as well as the skill. Its
+score was a little higher, but that gap is within chance and comes mostly from
+one flawed task, so the study does not show it did better.
 
 **Free measurement** · [Send us your skills](https://driftproofhq.com/measure/).
 We'll tell you which ones you can delete on Claude 5. It's free. Anyone can ask,
@@ -48,7 +48,7 @@ not only the author.
 [![driftproof](https://img.shields.io/endpoint?url=https://driftproofhq.com/badges/commit-message-conventions.json)](https://driftproofhq.com)
 live badge for the bundled example, generated from its own receipt.
 
-[All nineteen reports](#reports) · [driftproofhq.com](https://driftproofhq.com)
+[All twenty reports](#reports) · [driftproofhq.com](https://driftproofhq.com)
 
 [Skill badges](https://driftproofhq.com/badges/) · [Can you tell? Every skill](https://driftproofhq.com/can-you-tell/) · [Did the AI change?](https://driftproofhq.com/did-it-change/) · [Inspect these instructions](https://driftproofhq.com/inspect/) · [The AI noticed the sugar pill](https://driftproofhq.com/noticed/) · [Which bar is the fake?](https://driftproofhq.com/spot-the-fake/) · [Every task we gave a skill](https://driftproofhq.com/tasks/) · [Try it yourself](https://driftproofhq.com/try-it/) · [Which section did the work?](https://driftproofhq.com/which-section/) · [Skill or sugar pill?](https://driftproofhq.com/sugar-pill/)
 
@@ -1116,7 +1116,7 @@ with exit 4, and `--out` never writes over a file the command did not write.
 
 ## Reports
 
-Nineteen reports are published, spanning ten report types. A report page lives at a
+Twenty reports are published, spanning eleven report types. A report page lives at a
 draft path — `docs/reports/NNN-draft/` — until the publish sequence renames it, and
 `scripts/build-public.sh` excludes every `*-draft/` path from the published tree
 (see the roll below, and
@@ -1129,9 +1129,9 @@ from the upstream harness's output files, published beside its page.
 Report #021's receipts are on Zenodo; their hashes and links are in
 [`receipts/report-021/`](receipts/report-021/).
 
-📊 **Nineteen published reports** (each re-derived from committed files, nothing
+📊 **Twenty published reports** (each re-derived from committed files, nothing
 hand-entered: Driftproof's receipts, or for Report #010 the upstream harness's own
-output), spanning ten published report types, the newest being rules-file quality. Reports that measure with Driftproof retain its correctness reader. The rules-file behaviour report also compares output tokens and code with paired task intervals, and the placebo comparison report reads each skill against a same-length text from a fixed corpus:
+output), spanning eleven published report types, the newest being plain-sentence comparison. Reports that measure with Driftproof retain its correctness reader. The rules-file behaviour report also compares output tokens and code with paired task intervals, and the placebo comparison report reads each skill against a same-length text from a fixed corpus:
 
 
 - **[Report #001](https://driftproofhq.com/reports/001/)** — *release drift*: ten
@@ -1241,7 +1241,7 @@ output), spanning ten published report types, the newest being rules-file qualit
 <!--/driftproof:campaign-readme-->
 
 ✍️ The launch essay, **[Three model releases later: what actually happens to agent
-skills](https://driftproofhq.com/writing/three-releases/)**, reads all nineteen reports
+skills](https://driftproofhq.com/writing/three-releases/)**, reads all twenty reports
 together: what moves underneath a skill, what the skill costs to run, and what a
 corrected instrument did to three published results. Revised 2026-10-07; every
 figure in it is gate-checked against the report page it cites.

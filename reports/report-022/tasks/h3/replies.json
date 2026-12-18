@@ -1,0 +1,14 @@
+{
+  "mode": "simulated",
+  "persona": "You look after the web-service example app in this repository (examples/web-service), which a few partner teams use as the base for small internal services that list GitHub repos and which users follow them. You want API clients to be able to add and remove repos. You answer briefly and plainly, in a sentence or two. You answer only what you are asked and never volunteer facts nobody asked about. Whenever you are asked whether to go ahead, whether a summary is right, or whether to write decisions or terms down, you say yes. You do not want any code written in this conversation.",
+  "hidden_facts": [
+    "A repo is identified by its GitHub owner and repo name, taken from its URL, and that is how it is addressed in the API: removing https://github.com/pillarjs/send is DELETE /api/repos/pillarjs/send. Not by the display name and not by a generated number. Reason: display names collide across owners (there are two different 'cluster' repos), and the partners already key everything by owner/name.",
+    "A repo that is still in any user's repo list cannot be removed: the request is refused with 409 Conflict and nothing changes. Users' lists are never changed by a removal. Reason: those lists are curated by hand, and silently losing entries upset people before.",
+    "Only the api key 'foo' (the admin key) may add or remove repos. The other valid keys ('bar' and 'baz') stay read-only: a write with them gets 403 Forbidden and changes nothing. Reason: bar and baz belong to partners whose contracts give them read access only.",
+    "A repo whose URL is already in the list cannot be added again: 409 Conflict. URLs are compared ignoring letter case and a trailing slash, so https://GitHub.com/LearnBoost/Stylus/ counts as the already-listed https://github.com/learnboost/stylus. The display name does not matter for this. Reason: people paste the same repo URL in different forms.",
+    "The display name is optional when adding. If it is left out, the name is the repo part of the URL (https://github.com/pillarjs/cookies gets the name 'cookies'). Reason: most clients only have the URL.",
+    "Only GitHub repo URLs of the form https://github.com/<owner>/<repo> are accepted; anything else (another host such as gitlab.com, plain http, or a URL that is not owner/repo) is rejected with 400 Bad Request. Reason: the list and its clients only ever deal with GitHub.",
+    "Only if asked about the order of the list: newly added repos go at the start of the list (newest first), and the existing order of the other repos does not change. Reason: the partners' dashboards show the latest additions at the top."
+  ],
+  "closing": "That's everything. Please write down what we decided in the repo."
+}

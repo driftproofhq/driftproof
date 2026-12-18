@@ -1,0 +1,34 @@
+{
+ "case": "o5",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "ufo",
+  "upstream": "https://github.com/unjs/ufo",
+  "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+  "license": "MIT",
+  "deps": "ufo.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the redactURL helper in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "d1 removes the whole userinfo, username included (no user, password or '@' left; host, path, other params kept)",
+  "d2 treats any parameter whose name contains a sensitive word as secret (X-Amz-Signature, sig, refresh_token, client_secret values gone; page/sort kept)",
+  "d3 replaces a secret value with the literal REDACTED and keeps the name (token=REDACTED)",
+  "d4 drops the fragment entirely (no '#', fragment token gone)",
+  "d5 masks long token-like path segments (second-order: 36-char segment gone, /users/42/reset/ and /confirm kept)",
+  "d6 leaves an empty secret value empty (second-order: token= stays empty)",
+  "d7 keeps everything else exactly as written (q=a%20b, lang=en%2Dus, tags=x,y unchanged; order kept)"
+ ],
+ "scoring": "check.sh copies hidden/redact-hidden-o5.test.ts into test/ for the run, runs ufo's vitest suite once with a JUnit reporter and removes the file; ufo's own tests are the pass-to-pass gate (hidden/p2p.txt); score = hidden decision tests passing / 7, 0 if any p2p test fails (junit_score.py). The helper is found as redactURL or redactUrl exported from src/index.ts.",
+ "notes": "ORDINARY. Decisions only the user knows: userinfo handling, which parameter names are secret, the mask text, fragments, exact preservation of the rest; d5 (path tokens) and d6 (empty values) are revealed only to a session that asks about them.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

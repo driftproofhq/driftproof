@@ -1,0 +1,37 @@
+diff --git a/examples/web-service/index.js b/examples/web-service/index.js
+index d1a90362..e0104d3a 100644
+--- a/examples/web-service/index.js
++++ b/examples/web-service/index.js
+@@ -90,6 +90,32 @@ app.get('/api/user/:name/repos', function(req, res, next){
+   else next();
+ });
+ 
++// example: POST http://localhost:3000/api/repos/?api-key=foo
++//   { "name": "send", "url": "https://github.com/pillarjs/send" }
++app.post('/api/repos', express.json(), function (req, res, next) {
++  var body = req.body || {};
++  if (typeof body.name !== 'string' || !body.name) return next(error(400, 'name required'));
++  var url;
++  try { url = new URL(body.url); } catch (e) { return next(error(400, 'valid url required')); }
++  if (url.protocol !== 'http:' && url.protocol !== 'https:') return next(error(400, 'valid url required'));
++  var exists = repos.some(function (r) { return r.name === body.name; });
++  if (exists) return next(error(409, 'repo already exists'));
++  var repo = { name: body.name, url: body.url };
++  repos.push(repo);
++  res.status(201).send(repo);
++});
++
++// example: DELETE http://localhost:3000/api/repos/send?api-key=foo
++app.delete('/api/repos/:name', function (req, res, next) {
++  var index = repos.findIndex(function (r) { return r.name === req.params.name; });
++  if (index === -1) return next();
++  var repo = repos.splice(index, 1)[0];
++  Object.keys(userRepos).forEach(function (user) {
++    userRepos[user] = userRepos[user].filter(function (r) { return r !== repo; });
++  });
++  res.sendStatus(204);
++});
++
+ // middleware with an arity of 4 are considered
+ // error handling middleware. When you next(err)
+ // it will be passed through the defined middleware

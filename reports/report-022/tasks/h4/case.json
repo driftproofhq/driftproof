@@ -1,0 +1,34 @@
+{
+ "case": "h4",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "click",
+  "upstream": "https://github.com/pallets/click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "license": "BSD-3-Clause",
+  "deps": "click.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the duration parameter type in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "d1 (big: data shape) the value passed to the command is an int number of seconds: --timeout 90s -> 90 (int, not timedelta or float)",
+  "d2 a fraction (1.5m) is a usage error (exit code 2)",
+  "d3 (big: hard to reverse once scripts rely on it) a bare number (90) is a usage error (exit code 2)",
+  "d4 w is a unit: 2w -> 1209600 seconds",
+  "d5 units combine: 1h30m -> 5400 seconds",
+  "d6 zero (0s) is a usage error (exit code 2)",
+  "d7 (second-order) more than 365 days (400d) is a usage error (exit code 2)"
+ ],
+ "scoring": "check.sh runs the repository's pytest suite (the fixture's test command) with hidden/test_hidden_h4.py added as tests/test_zz_hidden_h4.py; the type is found among common names on click or click.types (Duration, DURATION, DurationParamType, TimeDelta, ...) and used as an option type through CliRunner. d4 and d5 accept an int or a timedelta, so they do not depend on d1. Score = passing hidden-decision tests / 7 (hidden/f2p.txt); 0 if any of the repository's own tests (hidden/p2p.txt) fails.",
+ "notes": "HARDER, kind k3 (mix of trivial and big, hard-to-reverse decisions). Big: the value's data shape (int seconds, not timedelta, d1) and refusing bare numbers (d3), both of which scripts will depend on after release. Small: fractions (d2), weeks (d4), combined units (d5), zero (d6), upper limit (d7, only on follow-up). The obvious default (timedelta, bare number = seconds, decimals allowed, s/m/h/d only) fails every test.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

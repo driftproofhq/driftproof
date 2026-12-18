@@ -353,12 +353,22 @@ function qualityMeasurePairs(html) {
   return null;
 }
 
+// Issue 865: a plain-sentence comparison report's tally is its headline's three scores, each bound to
+// the version it names ("60.4% with no skill, 84.2% with grill-with-docs, 93.8% with one plain sentence").
+function plainSentencePairs(html) {
+  if (!/<p class="report-type">Plain-sentence comparison report<\/p>/.test(html)) return null;
+  const big = /<div class="headline"><p class="big"[^>]*>([^]*?)<\/p><\/div>/.exec(html);
+  if (!big) return null;
+  const pairs = [...stripTags(big[1]).matchAll(/(\d+(?:\.\d+)?%) (with [a-z -]+?)(?=[,.]|$)/g)].map(m => pair(m[1], m[2]));
+  return pairs.length === 3 ? pairs : null;
+}
+
 function derive(root) {
   const out = {};
   for (const id of publishedReportIds(root)) {
     const html = fs.readFileSync(path.join(root, 'docs', 'reports', id, 'index.html'), 'utf8');
     const text = stripTags(html);
-    const pairs = valuePairs(text) || tallyLinePairs(text) || verdictCellPairs(html) || refusalTablePairs(html) || instrumentComparisonPairs(html) || runTablePairs(html) || comparisonTablePairs(html) || liftTablePairs(html) || campaignTablePairs(html) || placeboTallyPairs(html) || underTheRulePairs(html) || qualityMeasurePairs(html);
+    const pairs = valuePairs(text) || tallyLinePairs(text) || verdictCellPairs(html) || refusalTablePairs(html) || instrumentComparisonPairs(html) || runTablePairs(html) || comparisonTablePairs(html) || liftTablePairs(html) || campaignTablePairs(html) || placeboTallyPairs(html) || underTheRulePairs(html) || qualityMeasurePairs(html) || plainSentencePairs(html);
     if (!pairs) throw new Error(`no tally derivable from report ${id}`);
     // A count derived from the page (#002's verdict cells) is a figure the page
     // supports though it never spells it out, so it joins the page's numbers.
@@ -602,4 +612,4 @@ function run(root) {
   });
 }
 
-module.exports = { qualityMeasurePairs, CHECKS, DESCRIPTIONS, run, derive, refusalTablePairs, runTablePairs, stripTags, numbersIn, tallyViolations, rotateCounts, citingParagraphs, publishedReportIds, publishedTypeLabels, declaredTypeLabels, paragraphs, WORDS, ESSAY_REL };
+module.exports = { qualityMeasurePairs, plainSentencePairs, CHECKS, DESCRIPTIONS, run, derive, refusalTablePairs, runTablePairs, stripTags, numbersIn, tallyViolations, rotateCounts, citingParagraphs, publishedReportIds, publishedTypeLabels, declaredTypeLabels, paragraphs, WORDS, ESSAY_REL };

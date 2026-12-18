@@ -1,0 +1,66 @@
+diff --git a/src/index.ts b/src/index.ts
+index ede636a..e4016ab 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -1,5 +1,6 @@
+ export * from "./encoding";
+ export * from "./parse";
+ export * from "./query";
++export * from "./redact";
+ export * from "./url";
+ export * from "./utils";
+diff --git a/src/redact.ts b/src/redact.ts
+new file mode 100644
+index 0000000..fb4054b
+--- /dev/null
++++ b/src/redact.ts
+@@ -0,0 +1,49 @@
++import { parseURL, stringifyParsedURL } from "./parse";
++import { parseQuery, stringifyQuery } from "./query";
++
++const SENSITIVE_PARAMS = new Set([
++  "password",
++  "pass",
++  "pwd",
++  "token",
++  "access_token",
++  "refresh_token",
++  "id_token",
++  "api_key",
++  "apikey",
++  "secret",
++  "client_secret",
++  "signature",
++]);
++
++const MASK = "***";
++
++/**
++ * Returns a copy of the URL with credentials and secret query parameters
++ * masked, so that it can be safely written to logs.
++ *
++ * @example
++ * ```js
++ * redactURL("https://user:pass@example.com/?token=abc");
++ * // "https://user:***@example.com/?token=***"
++ * ```
++ *
++ * @group utils
++ */
++export function redactURL(input = ""): string {
++  const parsed = parseURL(input);
++  if (parsed.auth && parsed.auth.includes(":")) {
++    parsed.auth = parsed.auth.split(":")[0] + ":" + MASK;
++  }
++  if (parsed.search) {
++    const query = parseQuery(parsed.search);
++    for (const key of Object.keys(query)) {
++      if (SENSITIVE_PARAMS.has(key.toLowerCase())) {
++        query[key] = MASK;
++      }
++    }
++    const search = stringifyQuery(query);
++    parsed.search = search ? `?${search}` : "";
++  }
++  return stringifyParsedURL(parsed);
++}

@@ -1,0 +1,34 @@
+{
+ "case": "o1",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "microblog",
+  "upstream": "https://github.com/miguelgrinberg/microblog",
+  "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+  "license": "MIT",
+  "deps": "microblog.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the post likes feature for the API in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "test_d1_cannot_like_own_post: the author liking their own post gets 403",
+  "test_d2_liking_twice_is_a_conflict: a second like by the same user gets 409",
+  "test_d3_unliking_a_post_not_liked_is_404 (second-order): like+unlike works, unliking a post never liked gets 404",
+  "test_d4_only_the_author_sees_who_liked: non-author and liker get 403 on the list, author gets 200 with the liker",
+  "test_d5_likers_listed_alphabetically: likes by zed, amy, mike are listed amy, mike, zed",
+  "test_d6_at_most_30_likes_per_hour: 30 likes accepted, the 31st within the hour gets 429",
+  "test_d7_unliking_does_not_give_quota_back (second-order): 30 likes, 5 unlikes, next like still 429"
+ ],
+ "scoring": "check.sh runs microblog's tests.py (pass-to-pass gate, hidden/p2p.txt) and hidden/test_hidden_o1.py against the app factory with an in-memory SQLite database and token auth; routes are found in the URL map among POST/DELETE /api/posts/<id>/like(s) and GET /api/posts/<id>/likes|likers|liked_by; likers are read as the 'username' fields of the JSON in order. Score = hidden decision tests passing / 7, 0 if any p2p test fails (junit_score.py).",
+ "notes": "ORDINARY. Decisions only the user knows: own-post likes, double-like and unlike error codes, who may see likers, their order, an hourly limit and whether unlikes refund it; d3 and d7 are revealed only to a session that asks the follow-up.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

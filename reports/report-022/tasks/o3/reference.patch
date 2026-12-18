@@ -1,0 +1,82 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..89b5abe 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -878,6 +878,65 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class ByteSize(ParamType[int]):
++    """A size in bytes, written as a whole number followed by a unit, for
++    example ``512k``, ``10MB`` or ``2GiB``. Converts to an :class:`int` number
++    of bytes.
++
++    Units are case-insensitive and binary: ``K``, ``KB`` and ``KiB`` all mean
++    1024 bytes; ``M``/``MB``/``MiB`` 1024**2; ``G``/``GB``/``GiB`` 1024**3;
++    ``T``/``TB``/``TiB`` 1024**4. ``B`` means bytes. A unit is required, the
++    number must be a whole number, and the size must be greater than zero.
++
++    .. versionadded:: 8.4
++    """
++
++    name = "size"
++
++    _units = {"b": 0, "k": 1, "m": 2, "g": 3, "t": 4}
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        import re
++
++        if isinstance(value, int) and not isinstance(value, bool):
++            if value <= 0:
++                self.fail(_("A size must be greater than zero."), param, ctx)
++            return value
++
++        text = str(value).strip()
++        m = re.fullmatch(r"(\d+)\s*([bkmgt])(i?b)?", text, re.IGNORECASE)
++
++        if m is None or (m.group(2).lower() == "b" and m.group(3)):
++            if re.fullmatch(r"\d+", text):
++                self.fail(
++                    _("{value!r} needs a unit, for example 512K or 10MB.").format(
++                        value=text
++                    ),
++                    param,
++                    ctx,
++                )
++            self.fail(
++                _(
++                    "{value!r} is not a valid size. Use a whole number and a unit"
++                    " (B, K, M, G, T), for example 512K or 10MB."
++                ).format(value=text),
++                param,
++                ctx,
++            )
++
++        size = int(m.group(1)) * 1024 ** self._units[m.group(2).lower()]
++
++        if size <= 0:
++            self.fail(_("A size must be greater than zero."), param, ctx)
++
++        return size
++
++    def __repr__(self) -> str:
++        return "ByteSize"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

@@ -6,6 +6,7 @@ const RC = require('./report-count'), {esc} = require('./site-chrome');
 const ROOT = path.resolve(__dirname, '..');
 const REL = 'docs/writing/three-releases/index.html';
 const OPEN = '<!--driftproof:report-021-essay-->', CLOSE = '<!--/driftproof:report-021-essay-->';
+const OPEN22 = '<!--driftproof:report-022-essay-->', CLOSE22 = '<!--/driftproof:report-022-essay-->';
 function renderEssay(html, root = ROOT) {
   const rows = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/reports.json'), 'utf8')).reports;
   const sentence = rows.find(r => r.number.value === '021').verdict_line.value;
@@ -18,6 +19,16 @@ function renderEssay(html, root = ROOT) {
   else {
     if (!out.includes(anchor)) throw new Error('campaign essay insertion point missing');
     out = out.replace(anchor, anchor + '\n' + block);
+  }
+  // Issue 865: Report 022 follows, with its headline sentence, read from its row and held to its page.
+  const r22 = rows.find(r => r.number.value === '022');
+  if (r22) {
+    const s22 = r22.headline_counts.value;
+    const p22 = fs.readFileSync(path.join(root, 'docs/reports/022/index.html'), 'utf8');
+    if (!require('./html-text').htmlToText(p22, {collapse: true}).includes(s22)) throw new Error('Report 022 essay sentence is absent from the page');
+    const block22 = OPEN22 + '<p><a href="/reports/022/">Report #022</a>: ' + esc(s22) + '</p>' + CLOSE22;
+    if (out.includes(OPEN22)) out = out.replace(new RegExp(OPEN22 + '[\\s\\S]*?' + CLOSE22), block22);
+    else out = out.replace(CLOSE, CLOSE + '\n' + block22);
   }
   const reports = RC.numberWord(RC.reportCount(root));
   const kinds = RC.numberWord(new Set(rows.map(r => r.type.value)).size);

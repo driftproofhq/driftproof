@@ -1,0 +1,49 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index ea98aba..feefbe8 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -773,3 +773,44 @@ export function withoutHost(input: string) {
+   const parsed = parseURL(input);
+   return (parsed.pathname || "/") + parsed.search + parsed.hash;
+ }
++
++/**
++ * Replaces the hostname of the URL. The port, pathname, search and hash are kept; credentials (auth) are removed.
++ *
++ * The new hostname is lowercased and punycode-encoded. It must not be empty and must not carry a port.
++ * A relative URL becomes a protocol-relative URL on the new hostname.
++ *
++ * @example
++ * ```js
++ * withHostname("http://localhost:3000/guide?x=1", "preview.acme.dev");
++ * // "http://preview.acme.dev:3000/guide?x=1"
++ * ```
++ *
++ * @group utils
++ */
++export function withHostname(input: string, hostname: string): string {
++  if (typeof hostname !== "string" || hostname.trim() === "") {
++    throw new TypeError("withHostname: hostname must be a non-empty string");
++  }
++  const name = hostname.trim();
++  if (/:\d*$/.test(name) && !name.endsWith("]")) {
++    throw new TypeError(
++      `withHostname: "${name}" contains a port; only the hostname can be replaced`,
++    );
++  }
++  const newHostname = encodeHost(name.toLowerCase());
++  const parsed = parseURL(input);
++  if (!parsed.host) {
++    return (
++      "//" +
++      newHostname +
++      withLeadingSlash(parsed.pathname) +
++      parsed.search +
++      parsed.hash
++    );
++  }
++  const portMatch = parsed.host.match(/:(\d+)$/);
++  parsed.host = newHostname + (portMatch ? ":" + portMatch[1] : "");
++  parsed.auth = "";
++  return stringifyParsedURL(parsed);
++}

@@ -273,6 +273,8 @@ def build_report(out_dir, number, rtype, models, counts):
     """
     if number == "016":
         return build_story(out_dir)
+    if number == "022":
+        return build_022(out_dir)
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
     bold = display_font(104, FONTS_ARG[0])
@@ -311,6 +313,61 @@ def build_report(out_dir, number, rtype, models, counts):
         ly += step
 
     return _write_hashed(img, out_dir, "report-%s" % number)
+
+
+def report_022_scores(root=None):
+    """The three locked scores, read from the results package the page cites (issue 865)."""
+    p = os.path.join(root or os.path.join(HERE, ".."), "reports", "report-022", "results", "RESULT.txt")
+    got = dict(re.findall(r"^(a|b|d)\s+\+([0-9.]+)\s+95% interval", open(p, encoding="utf-8").read(), re.M))
+    if set(got) != {"a", "b", "d"}:
+        raise SystemExit("%s does not carry the three locked scores" % p)
+    return [round(float(got[k]) * 100) for k in ("a", "b", "d")]
+
+
+def report_022_stars_k(root=None):
+    """The skills repository's star count in thousands, rounded down, from the package's dated reading."""
+    p = os.path.join(root or os.path.join(HERE, ".."), "reports", "report-022", "results", "skills-repo-stars.json")
+    n = json.load(open(p, encoding="utf-8"))["stargazers_count"]
+    if not isinstance(n, int) or n < 1000:
+        raise SystemExit("%s carries no star count" % p)
+    return n // 1000
+
+
+def build_022(out_dir):
+    """Report 022's card, set large enough to read as a thumbnail (Maverick, 18 Dec 2026, issue 865).
+
+    The line he chose, the three locked scores as whole percentages from the package's RESULT.txt,
+    and the words "about even".
+    """
+    img = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 13, H], fill=ACCENT)
+    x, max_width = 72, W - 72 - 56
+    small = load_fonts(76, 30)[1]
+    d.text((x, 34), "Driftproof  \u00b7  Report 022", font=small, fill=MUTED)
+    head = display_font(76, FONTS_ARG[0])
+    ly = 78
+    # His line, broken where it reads as two phrases; a line too wide for the card is an error, never cut.
+    for line in ("One sentence vs a skill", "from a %dk-star repo" % report_022_stars_k()):
+        if d.textlength(line, font=head) > max_width:
+            raise SystemExit("report 022 card: %r is wider than the card" % line)
+        d.text((x, ly), line, font=head, fill=INK)
+        ly += 80
+    big = display_font(170, FONTS_ARG[0])
+    label = load_fonts(36, 36)[0]
+    col = max_width / 3.0
+    top = ly + 30
+    for i, (score, name) in enumerate(zip(report_022_scores(), ("no skill", "the skill", "one sentence"))):
+        cx = x + col * i
+        d.text((cx, top), "%d%%" % score, font=big, fill=MUTED if i == 0 else INK)
+        d.text((cx + 6, top + 178), name, font=label, fill=MUTED if i == 0 else INK)
+    # "about even" under the two it compares, joined by an accent bracket.
+    by = top + 238
+    d.rectangle([x + col + 6, by, x + col * 3 - 40, by + 6], fill=ACCENT)
+    even = load_fonts(50, 50)[0]
+    tw = d.textlength("about even", font=even)
+    d.text((x + col * 2 - tw / 2.0 - 17, by + 18), "about even", font=even, fill=ACCENT_INK)
+    return _write_hashed(img, out_dir, "report-022")
 
 
 def build_receipt(out_dir, hash16, skill, model, date, label, compatibility_names=()):

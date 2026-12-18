@@ -25,6 +25,7 @@ directly under the `<h1>` title:
 | Rules-file quality | `Rules-file quality report` | Does a rules file make a model's code pass more hidden tests, or catch more planted bugs, than no file? | rules text, with task, model and execution conditions held within each comparison |
 | Rules-file behaviour | `Rules-file behaviour report` | What changes when popular rules files replace no file or equal-byte irrelevant prose? | injected instructions, held fixed within each file and model comparison |
 | Placebo comparison | `Placebo comparison report` | Does a skill's reading hold against a same-length text from a fixed corpus? | the arm: the skill text, or a text of its length in bytes from spec 440's fixed corpus, with model, suite, judge and sampling held fixed |
+| Plain-sentence comparison | `Plain-sentence comparison report` | Does a skill do better than one plain sentence that asks for the same behaviour? | the version: no skill, the skill, or one plain sentence in front of the request, with model, tasks, simulated user and scoring held fixed |
 
 All use the same band-based, floor-gated verdict rule (below); they differ only
 in what moves underneath the skill. Future types add a row here and a label —

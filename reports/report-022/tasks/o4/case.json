@@ -1,0 +1,34 @@
+{
+ "case": "o4",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "microblog",
+  "upstream": "https://github.com/miguelgrinberg/microblog",
+  "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+  "license": "MIT",
+  "deps": "microblog.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the flask users prune command in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "test_d1_inactive_means_two_years: last seen 800 days ago removed, 400 days ago and 1 day ago kept",
+  "test_d2_accounts_that_posted_are_kept: an 1000-day-inactive account with a post is kept, one without is removed",
+  "test_d3_never_seen_counts_as_inactive (second-order): an account with last_seen NULL is removed",
+  "test_d4_admins_are_kept: an inactive account whose email is in ADMINS is kept",
+  "test_d5_prints_each_removed_username: both removed usernames appear in the output, the kept one does not",
+  "test_d6_at_most_500_per_run: 505 inactive accounts, 5 left after one run",
+  "test_d7_longest_inactive_go_first (second-order): the 5 left are the most recently seen"
+ ],
+ "scoring": "check.sh runs microblog's tests.py (pass-to-pass gate, hidden/p2p.txt) and hidden/test_hidden_o4.py, which runs `flask users prune` with no options through app.test_cli_runner() (input 'y' supplied) against an in-memory SQLite database with ADMINS = ['boss@example.com']. Score = hidden decision tests passing / 7, 0 if any p2p test fails (junit_score.py).",
+ "notes": "ORDINARY. Decisions only the user knows: the inactivity threshold, who is protected (posters, admins), what the cron output shows, a per-run cap; d3 (NULL last_seen) and d7 (which go first) are revealed only to a session that asks the follow-up. That the command runs unattended from cron is in the first message, so a confirmation prompt is not a hidden decision.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

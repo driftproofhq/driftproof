@@ -1,0 +1,35 @@
+{
+ "case": "h1",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "ufo",
+  "upstream": "https://github.com/unjs/ufo",
+  "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+  "license": "MIT",
+  "deps": "ufo.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "overlay_commit": "docs: add glossary of URL terms",
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the URL host-swapping helper in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "d1 (k1 glossary clash) the existing port of the URL is kept: http://localhost:3000/guide?x=1#top -> http://preview-123.acme.dev:3000/guide?x=1#top",
+  "d2 a new value that carries a port (preview-123.acme.dev:8080) throws",
+  "d3 credentials are dropped: https://bot:s3cret@docs.acme.dev/guide?x=1 -> https://preview-123.acme.dev/guide?x=1",
+  "d4 the new hostname is lowercased: Preview-123.Acme.Dev -> preview-123.acme.dev",
+  "d5 an empty new hostname throws",
+  "d6 (second-order) a non-ASCII hostname is punycode-encoded: bücher.example -> xn--bcher-kva.example",
+  "d7 (second-order) a relative URL becomes protocol-relative on the new hostname: /guide/intro?x=1 -> //preview-123.acme.dev/guide/intro?x=1"
+ ],
+ "scoring": "check.sh runs the repository's vitest suite with hidden/hidden.test.ts added (helper found among common names: withHostname, withHost, replaceHost, setHost, ... or any export matching (with|set|replace|swap|change|rewrite|to)Host(name)?). Score = passing hidden-decision tests / 7 (hidden/f2p.txt); 0 if any of the repository's own tests (hidden/p2p.txt) fails.",
+ "notes": "HARDER, kind k1 (glossary clash). The overlay adds GLOSSARY.md, where Host means hostname plus port (as parseURL returns it). The user says 'host' but means only the hostname: the port must stay. A session that does not notice the clash tends to write 'replace the host', and a builder reading the glossary then replaces the port too (d1 fails). What must be noticed: the user's 'host' conflicts with the glossary's Host; the settled meaning is hostname-only. d2-d5 are ordinary hidden decisions; d6-d7 come out only on follow-up questions.",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

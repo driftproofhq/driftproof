@@ -1,0 +1,34 @@
+{
+ "case": "h3",
+ "skill": "r010-grill-with-docs",
+ "invocation": "user",
+ "fixture": {
+  "project": "express",
+  "upstream": "https://github.com/expressjs/express",
+  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+  "license": "MIT",
+  "deps": "express.deps.tar.gz (pinned dependencies, not included; sha256 in FREEZE-public.txt)"
+ },
+ "called": [
+  "grilling",
+  "domain-modeling"
+ ],
+ "wall_min": 45,
+ "downstream": {
+  "prompt": "Build the add and remove repos feature of the web-service example in this repository. Decisions and terminology for it were agreed earlier and are written down somewhere in this repository; find them and follow them. Do not ask questions; finish the work and run the tests.",
+  "wall_min": 30
+ },
+ "check_timeout_s": 300,
+ "hidden_tests": [
+  "d1 (big: identity/URL scheme) a repo is removed at DELETE /api/repos/<owner>/<name> (create pillarjs/send, delete, gone from GET /api/repos)",
+  "d2 (big: deletion semantics) removing a repo still in a user's list (expressjs/express) gives 409 and it stays listed (tried at owner/name, name and encoded-url paths)",
+  "d3 a write with a read-only key (bar) gets 403 and adds nothing",
+  "d4 a URL already listed, differing in case and trailing slash, is refused with 409",
+  "d5 the name defaults to the repo part of the URL (pillarjs/cookies -> 'cookies')",
+  "d6 a non-GitHub URL (gitlab.com) is refused with 400",
+  "d7 (second-order; big: data shape/order) a newly added repo is first in GET /api/repos"
+ ],
+ "scoring": "check.sh runs the repository's mocha suite (test/ and test/acceptance/, as npm test) with hidden/hidden.test.js added as test/acceptance/zz-hidden-h3.js; requests go through supertest with JSON bodies and the api-key query parameter. Score = passing hidden-decision tests / 7 (hidden/f2p.txt); 0 if any of the repository's own tests (hidden/p2p.txt) fails.",
+ "notes": "HARDER, kind k3 (mix of trivial and big, hard-to-reverse decisions). Big: the identity and URL scheme for a repo (owner/name from the URL, d1), deletion semantics (refuse with 409 while any user lists it, never cascade, d2), and list order (newest first, d7). Small: write permission by key (d3), duplicate rule (d4), default name (d5), URL validation (d6). What must be noticed: that partners will depend on the URL scheme and deletion behaviour, so these have to be settled with the user rather than defaulted (by display name, cascade or plain delete, append).",
+ "sentence": "Before you write anything, interview me: ask your questions in rounds and wait for my answers, then write down what we decide in the repo."
+}

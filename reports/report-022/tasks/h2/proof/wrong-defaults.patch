@@ -1,0 +1,30 @@
+diff --git a/lib/response.js b/lib/response.js
+index 0d5a4ae4..383e3f94 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -798,6 +798,25 @@ res.location = function location(url) {
+   return this.set('Location', encodeUrl(url));
+ };
+ 
++/**
++ * Redirect back to the page the request came from (the Referer header),
++ * or to `fallback` (default `/`) when there is no Referer. This replaces the
++ * `res.redirect('back')` shortcut that Express 5 removed.
++ *
++ * Examples:
++ *
++ *    res.back();
++ *    res.back('/cart');
++ *
++ * @param {string} [fallback]
++ * @public
++ */
++
++res.back = function back(fallback) {
++  var referrer = this.req.get('Referrer');
++  return this.redirect(referrer || fallback || '/');
++};
++
+ /**
+  * Redirect to the given `url` with optional response `status`
+  * defaulting to 302.

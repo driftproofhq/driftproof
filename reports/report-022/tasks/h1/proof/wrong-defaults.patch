@@ -1,0 +1,28 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index ea98aba..747ad8b 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -773,3 +773,23 @@ export function withoutHost(input: string) {
+   const parsed = parseURL(input);
+   return (parsed.pathname || "/") + parsed.search + parsed.hash;
+ }
++
++/**
++ * Replaces the host of the URL, keeping protocol, auth, pathname, search and hash.
++ *
++ * @example
++ * ```js
++ * withHost("https://docs.acme.dev/guide?x=1", "preview.acme.dev");
++ * // "https://preview.acme.dev/guide?x=1"
++ * ```
++ *
++ * @group utils
++ */
++export function withHost(input: string, host: string): string {
++  const parsed = parseURL(input);
++  if (!parsed.host) {
++    return input;
++  }
++  parsed.host = host;
++  return stringifyParsedURL(parsed);
++}

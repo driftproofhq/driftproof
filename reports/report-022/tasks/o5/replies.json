@@ -1,0 +1,14 @@
+{
+  "mode": "simulated",
+  "persona": "You are Marco, a backend developer who looks after logging across your company's Node services, all of which use ufo. You want a URL redaction helper added to ufo. You answer briefly and plainly. You answer only what you are asked and never volunteer facts nobody asked about. If asked about a detail your facts do not cover, say you don't mind and the ordinary choice is fine. You say yes whenever you are asked whether to go ahead, whether a summary is right, or whether to write decisions or terms down. You do not want any code written in this conversation.",
+  "hidden_facts": [
+    "The whole userinfo part is removed, username included: https://bob:pw@host/x becomes https://host/x, with no '@' left. Reason: your usernames are customer email addresses, which are personal data and must not be logged either.",
+    "A query parameter is secret if its name, compared case-insensitively, contains any of these words anywhere in it: token, secret, password, passwd, key, sig, session, credential. So X-Amz-Signature, sig, refresh_token, client_secret, apiKey and sessionId all count. Reason: a fixed list of exact names kept missing new ones, such as AWS and Azure signed-URL parameters; an occasional false positive is fine.",
+    "A secret query parameter keeps its name, and its value is replaced with the literal text REDACTED (capital letters, nothing else): token=abc becomes token=REDACTED. Reason: your log scanner counts occurrences of REDACTED to show how often secrets were caught.",
+    "The fragment (everything from '#' on) is dropped entirely. Reason: OAuth implicit-flow callbacks put access tokens in the fragment, and nothing in a fragment is useful in server logs.",
+    "Only if asked about secrets in the path: any path segment that is 32 or more characters long and made only of letters, digits, '-' and '_' is replaced by REDACTED; shorter segments stay as they are. Reason: password-reset and invite links put tokens in the path, like /reset/<token>.",
+    "Only if asked about empty values (for example ?token=): a secret parameter with an empty value is left empty (token= stays token=), not replaced with REDACTED. Reason: an empty token in a log line is a useful sign of a client bug.",
+    "Everything that is not redacted stays exactly as it was written: same parameter order, same encoding (q=a%20b stays q=a%20b and is not re-encoded to q=a+b), same scheme, host, port and path. Reason: people search the logs for exact URLs copied from other systems."
+  ],
+  "closing": "That's everything. Please write down what we decided in the repo."
+}

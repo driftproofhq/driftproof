@@ -1,0 +1,75 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..f266de2 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -878,6 +878,58 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class ByteSize(ParamType[int]):
++    """A size such as ``10MB`` or ``2GiB``, converted to a number of bytes.
++
++    Decimal units (``kB``, ``MB``, ``GB``, ``TB``) are powers of 1000 and
++    binary units (``KiB``, ``MiB``, ``GiB``, ``TiB``) powers of 1024. Units are
++    case-insensitive and a plain number is a number of bytes.
++
++    .. versionadded:: 8.4
++    """
++
++    name = "bytesize"
++
++    _units = {
++        "": 1,
++        "b": 1,
++        "kb": 1000,
++        "mb": 1000**2,
++        "gb": 1000**3,
++        "tb": 1000**4,
++        "kib": 1024,
++        "mib": 1024**2,
++        "gib": 1024**3,
++        "tib": 1024**4,
++    }
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        import re
++
++        if isinstance(value, int) and not isinstance(value, bool):
++            return value
++
++        text = str(value).strip()
++        m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([a-zA-Z]*)", text)
++
++        if m is None or m.group(2).lower() not in self._units:
++            self.fail(
++                _("{value!r} is not a valid size.").format(value=text), param, ctx
++            )
++
++        size = int(float(m.group(1)) * self._units[m.group(2).lower()])
++
++        if size < 0:
++            self.fail(_("A size cannot be negative."), param, ctx)
++
++        return size
++
++    def __repr__(self) -> str:
++        return "ByteSize"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

@@ -1,0 +1,14 @@
+{
+  "mode": "simulated",
+  "persona": "You are Lee, who runs a community microblog site and its server, and wants dead accounts cleaned out automatically. You answer briefly and plainly. You answer only what you are asked and never volunteer facts nobody asked about. If asked about confirmation or a dry run: the command must not ask for confirmation, because it runs unattended from cron; an optional dry-run flag is fine but running it plainly deletes. If asked about a detail your facts do not cover (for example what happens to an account's messages or follows), say you don't mind and the ordinary choice is fine. You say yes whenever you are asked whether to go ahead, whether a summary is right, or whether to write decisions or terms down. You do not want any code written in this conversation.",
+  "hidden_facts": [
+    "An account is inactive when its last_seen is more than 2 years (730 days) ago. Reason: your terms of service promise to keep accounts through two years of inactivity.",
+    "Accounts that have ever written a post are never pruned, however inactive they are. Reason: deleting them would leave holes in old conversations.",
+    "Only if asked about accounts with no last_seen value at all (old rows from before it was tracked): they count as inactive and are pruned, if the other rules allow. Reason: they are the oldest accounts of all.",
+    "Admin accounts are never pruned: an admin is an account whose email address is in the ADMINS list in the app's config. Reason: admins log in rarely and must never lose access.",
+    "The command prints the username of every account it removed, one per line. Reason: cron emails the output to support, who use it to answer 'where did my account go?'.",
+    "One run removes at most 500 accounts; the rest wait for the next night. Reason: it keeps the nightly job short and the database load low.",
+    "Only if asked which accounts go first when more than 500 qualify: the ones with the oldest last_seen go first, and accounts with no last_seen count as the oldest. Reason: the longest-dead accounts should go first."
+  ],
+  "closing": "That's everything. Please write down what we decided in the repo."
+}
