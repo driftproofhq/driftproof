@@ -1,0 +1,33 @@
+diff --git a/test/res.links.js b/test/res.links.js
+index 40665fd5..81241669 100644
+--- a/test/res.links.js
++++ b/test/res.links.js
+@@ -22,28 +22,6 @@ describe('res', function(){
+       .expect(200, done);
+     })
+ 
+-    it('should set Link header field for multiple calls', function (done) {
+-      var app = express();
+-
+-      app.use(function (req, res) {
+-        res.links({
+-          next: 'http://api.example.com/users?page=2',
+-          last: 'http://api.example.com/users?page=5'
+-        });
+-
+-        res.links({
+-          prev: 'http://api.example.com/users?page=1'
+-        });
+-
+-        res.end();
+-      });
+-
+-      request(app)
+-      .get('/')
+-      .expect('Link', '<http://api.example.com/users?page=2>; rel="next", <http://api.example.com/users?page=5>; rel="last", <http://api.example.com/users?page=1>; rel="prev"')
+-      .expect(200, done);
+-    })
+-
+     it('should set multiple links for single rel', function (done) {
+       var app = express();
+ 

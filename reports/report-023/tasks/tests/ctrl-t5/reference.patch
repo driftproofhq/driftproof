@@ -1,0 +1,54 @@
+diff --git a/test/express.text.js b/test/express.text.js
+index e96cc5ef..542ccf08 100644
+--- a/test/express.text.js
++++ b/test/express.text.js
+@@ -209,7 +209,7 @@ describe('express.text()', function () {
+           .post('/')
+           .set('Content-Type', 'text/html')
+           .send('<b>tobi</b>')
+-          .expect(200, '"<b>tobi</b>"', done)
++          .expect(200, '"\\u003cb\\u003etobi\\u003c/b\\u003e"', done)
+       })
+ 
+       it('should ignore standard type', function (done) {
+@@ -231,7 +231,7 @@ describe('express.text()', function () {
+           .post('/')
+           .set('Content-Type', 'text/html')
+           .send('<b>tobi</b>')
+-          .expect(200, '"<b>tobi</b>"', done)
++          .expect(200, '"\\u003cb\\u003etobi\\u003c/b\\u003e"', done)
+       })
+ 
+       it('should parse "text/plain"', function (done) {
+diff --git a/test/res.json.js b/test/res.json.js
+index ffd547e9..16709f68 100644
+--- a/test/res.json.js
++++ b/test/res.json.js
+@@ -104,9 +104,9 @@ describe('res', function(){
+     })
+ 
+     describe('"json escape" setting', function () {
+-      it('should be undefined by default', function () {
++      it('should be enabled by default', function () {
+         var app = express()
+-        assert.strictEqual(app.get('json escape'), undefined)
++        assert.strictEqual(app.get('json escape'), true)
+       })
+ 
+       it('should unicode escape HTML-sniffing characters', function (done) {
+diff --git a/test/res.jsonp.js b/test/res.jsonp.js
+index 11b419dc..be6d6f59 100644
+--- a/test/res.jsonp.js
++++ b/test/res.jsonp.js
+@@ -307,9 +307,9 @@ describe('res', function(){
+     })
+ 
+     describe('"json escape" setting', function () {
+-      it('should be undefined by default', function () {
++      it('should be enabled by default', function () {
+         var app = express()
+-        assert.strictEqual(app.get('json escape'), undefined)
++        assert.strictEqual(app.get('json escape'), true)
+       })
+ 
+       it('should unicode escape HTML-sniffing characters', function (done) {

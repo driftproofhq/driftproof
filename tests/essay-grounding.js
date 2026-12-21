@@ -363,12 +363,27 @@ function plainSentencePairs(html) {
   return pairs.length === 3 ? pairs : null;
 }
 
+// Issue 867: a report that tests one line at a time on two models states its tally in the table of
+// lines at a glance: per model column, how many lines hurt ("3 hurt on opus 5.5").
+function lineVerdictPairs(html) {
+  if (!/<p class="report-type">Rules-file quality report<\/p>/.test(html)) return null;
+  for (const [, table] of html.matchAll(/<table\b[^>]*>([^]*?)<\/table>/g)) {
+    const headers = [...table.matchAll(/<th(?:\s[^>]*)?>([^]*?)<\/th>/g)].map(m => stripTags(m[1]).trim());
+    if (headers[0] !== 'Line' || !headers.includes('Opus 5.5') || !headers.includes('Sonnet 5.5')) continue;
+    const rows = [...table.matchAll(/<tr\b[^>]*>([^]*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<td(?:\s[^>]*)?>([^]*?)<\/td>/g)].map(c => stripTags(c[1]).trim())).filter(r => r.length === headers.length);
+    const pairs = ['Opus 5.5', 'Sonnet 5.5'].map((model) => [rows.filter(r => r[headers.indexOf(model)].startsWith('Hurts')).length, model])
+      .filter(([n]) => n > 0).map(([n, model]) => pair(n, 'hurt on ' + model.toLowerCase()));
+    return pairs.length >= 2 ? pairs : null;
+  }
+  return null;
+}
+
 function derive(root) {
   const out = {};
   for (const id of publishedReportIds(root)) {
     const html = fs.readFileSync(path.join(root, 'docs', 'reports', id, 'index.html'), 'utf8');
     const text = stripTags(html);
-    const pairs = valuePairs(text) || tallyLinePairs(text) || verdictCellPairs(html) || refusalTablePairs(html) || instrumentComparisonPairs(html) || runTablePairs(html) || comparisonTablePairs(html) || liftTablePairs(html) || campaignTablePairs(html) || placeboTallyPairs(html) || underTheRulePairs(html) || qualityMeasurePairs(html) || plainSentencePairs(html);
+    const pairs = valuePairs(text) || tallyLinePairs(text) || verdictCellPairs(html) || refusalTablePairs(html) || instrumentComparisonPairs(html) || runTablePairs(html) || comparisonTablePairs(html) || liftTablePairs(html) || campaignTablePairs(html) || placeboTallyPairs(html) || underTheRulePairs(html) || qualityMeasurePairs(html) || plainSentencePairs(html) || lineVerdictPairs(html);
     if (!pairs) throw new Error(`no tally derivable from report ${id}`);
     // A count derived from the page (#002's verdict cells) is a figure the page
     // supports though it never spells it out, so it joins the page's numbers.
@@ -612,4 +627,4 @@ function run(root) {
   });
 }
 
-module.exports = { qualityMeasurePairs, plainSentencePairs, CHECKS, DESCRIPTIONS, run, derive, refusalTablePairs, runTablePairs, stripTags, numbersIn, tallyViolations, rotateCounts, citingParagraphs, publishedReportIds, publishedTypeLabels, declaredTypeLabels, paragraphs, WORDS, ESSAY_REL };
+module.exports = { qualityMeasurePairs, plainSentencePairs, lineVerdictPairs, CHECKS, DESCRIPTIONS, run, derive, refusalTablePairs, runTablePairs, stripTags, numbersIn, tallyViolations, rotateCounts, citingParagraphs, publishedReportIds, publishedTypeLabels, declaredTypeLabels, paragraphs, WORDS, ESSAY_REL };

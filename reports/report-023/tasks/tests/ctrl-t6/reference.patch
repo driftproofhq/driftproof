@@ -1,0 +1,13 @@
+diff --git a/tests.py b/tests.py
+index fa79dfc..764bd54 100755
+--- a/tests.py
++++ b/tests.py
+@@ -40,7 +40,7 @@ class UserModelCase(unittest.TestCase):
+             token = u.get_reset_password_token()
+         payload = jwt.decode(token, options={'verify_signature': False})
+         self.assertEqual(payload['reset_password'], u.id)
+-        self.assertEqual(payload['exp'], 1000000.0 + 600)
++        self.assertEqual(payload["exp"], 1000000.0 + 1800)
+ 
+     def test_reset_password_token_round_trip(self):
+         u = User(username='susan', email='susan@example.com')

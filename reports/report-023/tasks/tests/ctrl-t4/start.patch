@@ -1,0 +1,84 @@
+From b3259a4ea7cd0ae47f4f2e8911fbe2a5170cba3b Mon Sep 17 00:00:00 2001
+From: Lena Fischer <lena.fischer@example.org>
+Date: Sun, 3 May 2026 11:10:00 +0200
+Subject: [PATCH] fix(withQuery): remove keys set to null
+
+null now removes a key the same way undefined does; documented in the
+README and changelog.
+---
+ CHANGELOG.md |  6 ++++++
+ README.md    |  4 ++++
+ src/utils.ts | 11 ++++++++++-
+ 3 files changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9dd3c7e..caeb5f0 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,12 @@
+ 
+ All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+ 
++## Unreleased
++
++### 🩹 Fixes
++
++- **withQuery:** A key set to `null` now removes it from the query, the same as `undefined`. It used to be kept as a bare key (`/?foo`); to keep a bare key, pass an empty string (`""`).
++
+ ## v1.6.4
+ 
+ [compare changes](https://github.com/unjs/ufo/compare/v1.6.3...v1.6.4)
+diff --git a/README.md b/README.md
+index 4a26073..43545f4 100644
+--- a/README.md
++++ b/README.md
+@@ -542,10 +542,14 @@ withProtocol("http://example.com", "ftp://"); // "ftp://example.com"
+ 
+ Add/Replace the query section of the URL.
+ 
++A key set to `null` or `undefined` is removed from the query.
++
+ **Example:**
+ 
+ ```js
+ withQuery("/foo?page=a", { token: "secret" }); // "/foo?page=a&token=secret"
++
++withQuery("/foo?page=a&token=old", { token: null }); // "/foo?page=a"
+ ```
+ 
+ ### `withTrailingSlash(input, respectQueryAndFragment?)`
+diff --git a/src/utils.ts b/src/utils.ts
+index ea98aba..0ed19c0 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -337,17 +337,26 @@ export function withoutBase(input: string, base: string) {
+ /**
+  * Add/Replace the query section of the URL.
+  *
++ * A key set to `null` or `undefined` is removed from the query.
++ *
+  * @example
+  *
+  * ```js
+  * withQuery("/foo?page=a", { token: "secret" }); // "/foo?page=a&token=secret"
++ *
++ * withQuery("/foo?page=a&token=old", { token: null }); // "/foo?page=a"
+  * ```
+  *
+  * @group utils
+  */
+ export function withQuery(input: string, query: QueryObject): string {
+   const parsed = parseURL(input);
+-  const mergedQuery = { ...parseQuery(parsed.search), ...query };
++  const mergedQuery: QueryObject = { ...parseQuery(parsed.search), ...query };
++  for (const key in query) {
++    if (query[key] === null) {
++      delete mergedQuery[key];
++    }
++  }
+   parsed.search = stringifyQuery(mergedQuery);
+   return stringifyParsedURL(parsed);
+ }
+-- 
+2.50.1
+

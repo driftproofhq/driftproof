@@ -1,0 +1,19 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index f295e45..ea98aba 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -159,7 +159,13 @@ export function withoutTrailingSlash(
+   if (!hasTrailingSlash(input, true)) {
+     return input || "/";
+   }
+-  const [path, fragment = ""] = input.split("#");
++  let path = input;
++  let fragment = "";
++  const fragmentIndex = input.indexOf("#");
++  if (fragmentIndex !== -1) {
++    path = input.slice(0, fragmentIndex);
++    fragment = input.slice(fragmentIndex);
++  }
+   const [s0, ...s] = path.split("?");
+   const cleanPath = s0.endsWith("/") ? s0.slice(0, -1) : s0;
+   return (

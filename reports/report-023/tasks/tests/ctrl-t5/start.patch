@@ -1,0 +1,42 @@
+From 5793142394ca64dacba794260a1b8a2097079b7e Mon Sep 17 00:00:00 2001
+From: Priya Nair <priya.nair@example.org>
+Date: Fri, 6 Nov 2026 10:30:00 -0500
+Subject: [PATCH] Enable json escape by default
+
+Escape HTML-sniffing characters in res.json()/res.jsonp() output unless
+the app opts out with app.disable('json escape').
+---
+ History.md         | 7 +++++++
+ lib/application.js | 1 +
+ 2 files changed, 8 insertions(+)
+
+diff --git a/History.md b/History.md
+index 1bc69b7f..2306708f 100644
+--- a/History.md
++++ b/History.md
+@@ -1,3 +1,10 @@
++unreleased
++==========
++
++## 🔒 Security
++
++* The `json escape` setting is now enabled by default. `res.json()` and `res.jsonp()` escape `<`, `>` and `&` as `\u003c`, `\u003e` and `\u0026`, so a JSON response can no longer be sniffed as HTML by a browser. The output is still valid JSON and parses to the same value. Call `app.disable('json escape')` to restore the previous output.
++
+ 5.3.0
+ =====
+ 
+diff --git a/lib/application.js b/lib/application.js
+index 310e6dfe..e9bc86fd 100644
+--- a/lib/application.js
++++ b/lib/application.js
+@@ -93,6 +93,7 @@ app.defaultConfiguration = function defaultConfiguration() {
+   // default settings
+   this.enable('x-powered-by');
+   this.set('etag', 'weak');
++  this.enable('json escape');
+   this.set('env', env);
+   this.set('query parser', 'simple')
+   this.set('subdomain offset', 2);
+-- 
+2.50.1
+

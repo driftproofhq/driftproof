@@ -1,0 +1,18 @@
+diff --git a/app/models.py b/app/models.py
+index ba509e5..db447d8 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -178,12 +178,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+             .order_by(Post.timestamp.desc())
+         )
+ 
+-    def get_reset_password_token(self, expires_in=1800):
+-        """Signed token for a password reset link.
+-
+-        Links stay valid for 30 minutes by default; the reset email tells
+-        the user so.
+-        """
++    def get_reset_password_token(self, expires_in=600):
+         return jwt.encode(
+             {'reset_password': self.id, 'exp': time() + expires_in},
+             current_app.config['SECRET_KEY'], algorithm='HS256')

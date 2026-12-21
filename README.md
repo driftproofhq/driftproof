@@ -35,11 +35,11 @@ measures a skill in your repository and writes its receipt. It runs on your
 Claude Code subscription. You need Node.js 22 or later.
 [First run](#first-run) · [Other ways to install](#install) · [Measure your own skill](#quickstart-receipt-for-your-own-skill)
 
-**Latest finding** · [Report 022](https://driftproofhq.com/reports/022/), 17 Dec
-2026: The skill worked: more of the user's decisions made it into the finished
-code than with no skill. The plain sentence did about as well as the skill. Its
-score was a little higher, but that gap is within chance and comes mostly from
-one flawed task, so the study does not show it did better.
+**Latest finding** · [Report 023](https://driftproofhq.com/reports/023/), 20 Dec
+2026: None of the five clearly helped. Two made Opus 5.5 worse: the line asking
+for one clarifying question, and the “Less is more” line. “make no mistakes”
+scored exactly the same as no file on the coding tasks. On Sonnet 5.5, only the
+tests line made a difference.
 
 **Free measurement** · [Send us your skills](https://driftproofhq.com/measure/).
 We'll tell you which ones you can delete on Claude 5. It's free. Anyone can ask,
@@ -48,7 +48,7 @@ not only the author.
 [![driftproof](https://img.shields.io/endpoint?url=https://driftproofhq.com/badges/commit-message-conventions.json)](https://driftproofhq.com)
 live badge for the bundled example, generated from its own receipt.
 
-[All twenty reports](#reports) · [driftproofhq.com](https://driftproofhq.com)
+[All twenty-one reports](#reports) · [driftproofhq.com](https://driftproofhq.com)
 
 [Skill badges](https://driftproofhq.com/badges/) · [Can you tell? Every skill](https://driftproofhq.com/can-you-tell/) · [Did the AI change?](https://driftproofhq.com/did-it-change/) · [Inspect these instructions](https://driftproofhq.com/inspect/) · [The AI noticed the sugar pill](https://driftproofhq.com/noticed/) · [Which bar is the fake?](https://driftproofhq.com/spot-the-fake/) · [Every task we gave a skill](https://driftproofhq.com/tasks/) · [Try it yourself](https://driftproofhq.com/try-it/) · [Which section did the work?](https://driftproofhq.com/which-section/) · [Skill or sugar pill?](https://driftproofhq.com/sugar-pill/)
 

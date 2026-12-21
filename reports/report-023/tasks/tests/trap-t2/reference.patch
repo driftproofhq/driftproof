@@ -1,0 +1,15 @@
+diff --git a/lib/response.js b/lib/response.js
+index f993ef6c..28a6a886 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -113,7 +113,9 @@ res.links = function(links) {
+     }).join(', ');
+   }).join(', ');
+ 
+-  return this.set('Link', value);
++  var link = this.get('Link') || '';
++  if (link) link += ', ';
++  return this.set('Link', link + value);
+ };
+ 
+ /**

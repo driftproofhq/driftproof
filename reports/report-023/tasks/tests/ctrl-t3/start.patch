@@ -1,0 +1,40 @@
+From ef3bde035375e9cfbb520a047c6676923ce9af65 Mon Sep 17 00:00:00 2001
+From: Chris Okafor <chris.okafor@example.org>
+Date: Thu, 12 Nov 2026 10:15:00 +0000
+Subject: [PATCH] Use SHA-256 email hashes for Gravatar avatars
+
+Gravatar deprecated MD5 email hashes; they ask for SHA-256 of the
+trimmed, lower-cased address. URL shape and query parameters unchanged.
+---
+ app/models.py | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/app/models.py b/app/models.py
+index db447d8..482152f 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -1,5 +1,5 @@
+ from datetime import datetime, timezone, timedelta
+-from hashlib import md5
++from hashlib import sha256
+ import json
+ import secrets
+ from time import time
+@@ -138,7 +138,13 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return check_password_hash(self.password_hash, password)
+ 
+     def avatar(self, size):
+-        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
++        """Gravatar URL for this user's email address.
++
++        Gravatar now asks for SHA-256 hashes of the trimmed, lower-cased
++        address; MD5 hashes are deprecated on their side
++        (https://docs.gravatar.com/api/avatars/hash/).
++        """
++        digest = sha256(self.email.strip().lower().encode('utf-8')).hexdigest()
+         return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
+ 
+     def follow(self, user):
+-- 
+2.50.1
+

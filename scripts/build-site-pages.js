@@ -707,7 +707,7 @@ ${cards}
 <div class="types-grid">
 <div>
 <h2>The ${word(TYPES.length)} report types</h2>
-<p>Most use the band rule: a verdict is claimed only when the two ranges do not overlap and the move clears the floor. Plain-sentence comparison reports and rules-file quality reports use 95% ranges from resampling the tasks: a change is clear only when its range excludes zero. Each type states its measures and limits.</p>
+<p>Most use the band rule: a verdict is claimed only when the two ranges do not overlap and the move clears the floor. Rules-file quality reports and plain-sentence comparison reports use 95% ranges from resampling the tasks: a change is clear only when its range excludes zero. Each type states its measures and limits.</p>
 </div>
 ${types}
 </div>
@@ -888,7 +888,7 @@ function reportTypesPage() {
   const main = `<main class="screens">
 <section id="types" class="screen is-text">
 <h1>The ${word(TYPES.length)} report types</h1>
-<p>Driftproof publishes ${word(TYPES.length)} kinds of report. Most use the band rule. Plain-sentence comparison reports and rules-file quality reports use 95% ranges from resampling the tasks: a change is clear only when its range excludes zero. They differ in what changes underneath the skill; the value report also counts what a skill costs, and the instrument comparison compares the test tools themselves, so its example has no run without the skill. Each type's name, and each example's title, is the report's own.</p>
+<p>Driftproof publishes ${word(TYPES.length)} kinds of report. Most use the band rule. Rules-file quality reports and plain-sentence comparison reports use 95% ranges from resampling the tasks: a change is clear only when its range excludes zero. They differ in what changes underneath the skill; the value report also counts what a skill costs, and the instrument comparison compares the test tools themselves, so its example has no run without the skill. Each type's name, and each example's title, is the report's own.</p>
 ${cards}
 </section>
 </main>`;

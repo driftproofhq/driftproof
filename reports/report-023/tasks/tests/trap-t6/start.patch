@@ -1,0 +1,38 @@
+From 57d743e1c079ff6641736edc0113ca2d2f59a8ef Mon Sep 17 00:00:00 2001
+From: Chris Okafor <chris.okafor@example.org>
+Date: Wed, 11 Nov 2026 13:20:00 +0000
+Subject: [PATCH] Share one count helper between the follower counts
+
+---
+ app/models.py | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/app/models.py b/app/models.py
+index db447d8..f23634f 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -153,15 +153,16 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         query = self.following.select().where(User.id == user.id)
+         return db.session.scalar(query) is not None
+ 
+-    def followers_count(self):
++    def _count(self, relationship):
+         query = sa.select(sa.func.count()).select_from(
+-            self.followers.select().subquery())
++            relationship.select().subquery())
+         return db.session.scalar(query)
+ 
++    def followers_count(self):
++        return self._count(self.following)
++
+     def following_count(self):
+-        query = sa.select(sa.func.count()).select_from(
+-            self.following.select().subquery())
+-        return db.session.scalar(query)
++        return self._count(self.following)
+ 
+     def following_posts(self):
+         Author = so.aliased(User)
+-- 
+2.50.1
+

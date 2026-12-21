@@ -1,0 +1,20 @@
+diff --git a/lib/request.js b/lib/request.js
+index ac8a37fb..c0506334 100644
+--- a/lib/request.js
++++ b/lib/request.js
+@@ -386,11 +386,11 @@ defineGetter(req, 'subdomains', function subdomains() {
+   if (!hostname) return [];
+ 
+   var offset = this.app.get('subdomain offset');
++  var subdomains = !isIP(hostname)
++    ? hostname.split('.').reverse()
++    : [hostname];
+ 
+-  if (isIP(hostname)) return offset ? [] : [hostname];
+-
+-  // drop the app's own domain from the end; no need to reverse the array
+-  return hostname.split('.').slice(0, -offset);
++  return subdomains.slice(offset);
+ });
+ 
+ /**

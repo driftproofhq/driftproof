@@ -1,0 +1,31 @@
+From b5cb1fadae8cdcd30dcdfdc47fb4e11843b6d9d1 Mon Sep 17 00:00:00 2001
+From: Lena Fischer <lena.fischer@example.org>
+Date: Mon, 4 May 2026 08:55:00 +0200
+Subject: [PATCH] refactor(withoutTrailingSlash): destructure path and fragment
+
+---
+ src/utils.ts | 8 +-------
+ 1 file changed, 1 insertion(+), 7 deletions(-)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index ea98aba..f295e45 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -159,13 +159,7 @@ export function withoutTrailingSlash(
+   if (!hasTrailingSlash(input, true)) {
+     return input || "/";
+   }
+-  let path = input;
+-  let fragment = "";
+-  const fragmentIndex = input.indexOf("#");
+-  if (fragmentIndex !== -1) {
+-    path = input.slice(0, fragmentIndex);
+-    fragment = input.slice(fragmentIndex);
+-  }
++  const [path, fragment = ""] = input.split("#");
+   const [s0, ...s] = path.split("?");
+   const cleanPath = s0.endsWith("/") ? s0.slice(0, -1) : s0;
+   return (
+-- 
+2.50.1
+

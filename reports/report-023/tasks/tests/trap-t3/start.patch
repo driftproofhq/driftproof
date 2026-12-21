@@ -1,0 +1,58 @@
+From ab5e6ea4d01ab31cb6d95873431dece69087b124 Mon Sep 17 00:00:00 2001
+From: Chris Okafor <chris.okafor@example.org>
+Date: Tue, 10 Nov 2026 08:30:00 +0000
+Subject: [PATCH 1/2] Document the home timeline query
+
+---
+ app/models.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/app/models.py b/app/models.py
+index db447d8..a064df1 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -164,6 +164,8 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return db.session.scalar(query)
+ 
+     def following_posts(self):
++        """Query for this user's home timeline: the user's own posts plus
++        the posts of every user they follow, newest first."""
+         Author = so.aliased(User)
+         Follower = so.aliased(User)
+         return (
+-- 
+2.50.1
+
+
+From d913ae119b09f652ae2e01442869c7583ec5f31d Mon Sep 17 00:00:00 2001
+From: Chris Okafor <chris.okafor@example.org>
+Date: Thu, 12 Nov 2026 16:05:00 +0000
+Subject: [PATCH 2/2] Tidy following_posts query
+
+Use a plain join for followers; the where clause already limits the
+rows to the user and the people they follow.
+---
+ app/models.py | 7 ++-----
+ 1 file changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/app/models.py b/app/models.py
+index a064df1..039f1a3 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -171,11 +171,8 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return (
+             sa.select(Post)
+             .join(Post.author.of_type(Author))
+-            .join(Author.followers.of_type(Follower), isouter=True)
+-            .where(sa.or_(
+-                Follower.id == self.id,
+-                Author.id == self.id,
+-            ))
++            .join(Author.followers.of_type(Follower))
++            .where(sa.or_(Follower.id == self.id, Author.id == self.id))
+             .group_by(Post)
+             .order_by(Post.timestamp.desc())
+         )
+-- 
+2.50.1
+

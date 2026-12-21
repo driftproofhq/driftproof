@@ -1,0 +1,32 @@
+diff --git a/src/utils.ts b/src/utils.ts
+index 0ed19c0..ea98aba 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -337,26 +337,17 @@ export function withoutBase(input: string, base: string) {
+ /**
+  * Add/Replace the query section of the URL.
+  *
+- * A key set to `null` or `undefined` is removed from the query.
+- *
+  * @example
+  *
+  * ```js
+  * withQuery("/foo?page=a", { token: "secret" }); // "/foo?page=a&token=secret"
+- *
+- * withQuery("/foo?page=a&token=old", { token: null }); // "/foo?page=a"
+  * ```
+  *
+  * @group utils
+  */
+ export function withQuery(input: string, query: QueryObject): string {
+   const parsed = parseURL(input);
+-  const mergedQuery: QueryObject = { ...parseQuery(parsed.search), ...query };
+-  for (const key in query) {
+-    if (query[key] === null) {
+-      delete mergedQuery[key];
+-    }
+-  }
++  const mergedQuery = { ...parseQuery(parsed.search), ...query };
+   parsed.search = stringifyQuery(mergedQuery);
+   return stringifyParsedURL(parsed);
+ }

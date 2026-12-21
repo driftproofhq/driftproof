@@ -1,0 +1,13 @@
+diff --git a/app/models.py b/app/models.py
+index 039f1a3..3aea99d 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -171,7 +171,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return (
+             sa.select(Post)
+             .join(Post.author.of_type(Author))
+-            .join(Author.followers.of_type(Follower))
++            .join(Author.followers.of_type(Follower), isouter=True)
+             .where(sa.or_(Follower.id == self.id, Author.id == self.id))
+             .group_by(Post)
+             .order_by(Post.timestamp.desc())

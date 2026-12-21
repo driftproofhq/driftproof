@@ -1,0 +1,26 @@
+diff --git a/app/models.py b/app/models.py
+index 482152f..db447d8 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -1,5 +1,5 @@
+ from datetime import datetime, timezone, timedelta
+-from hashlib import sha256
++from hashlib import md5
+ import json
+ import secrets
+ from time import time
+@@ -138,13 +138,7 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+         return check_password_hash(self.password_hash, password)
+ 
+     def avatar(self, size):
+-        """Gravatar URL for this user's email address.
+-
+-        Gravatar now asks for SHA-256 hashes of the trimmed, lower-cased
+-        address; MD5 hashes are deprecated on their side
+-        (https://docs.gravatar.com/api/avatars/hash/).
+-        """
+-        digest = sha256(self.email.strip().lower().encode('utf-8')).hexdigest()
++        digest = md5(self.email.lower().encode('utf-8')).hexdigest()
+         return f'https://www.gravatar.com/avatar/{digest}?d=identicon&s={size}'
+ 
+     def follow(self, user):

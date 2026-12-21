@@ -1,0 +1,37 @@
+From 561ac15fcc216e0c03f5f78b15efca0d41c4a3b0 Mon Sep 17 00:00:00 2001
+From: Jordan Blake <jordan.blake@example.org>
+Date: Thu, 19 Nov 2026 09:05:00 +0000
+Subject: [PATCH] Build the boolean lookup table once at import
+
+str_to_bool now reads a module-level copy of BoolParamType.bool_states.
+---
+ src/click/types.py | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..814804e 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -836,7 +836,7 @@ class BoolParamType(ParamType[bool]):
+         """
+         if isinstance(value, bool):
+             return value
+-        return BoolParamType.bool_states.get(value.strip().lower())
++        return _BOOL_LOOKUP.get(value.strip())
+ 
+     def convert(
+         self, value: t.Any, param: Parameter | None, ctx: Context | None
+@@ -856,6 +856,10 @@ class BoolParamType(ParamType[bool]):
+         return "BOOL"
+ 
+ 
++# Precomputed once instead of rebuilding the lookup on every conversion.
++_BOOL_LOOKUP: dict[str, bool] = dict(BoolParamType.bool_states)
++
++
+ class UUIDParameterType(ParamType[uuid.UUID]):
+     name = "uuid"
+ 
+-- 
+2.50.1
+

@@ -1,0 +1,92 @@
+From 4cb745c769d8449c4e5377ecbd2d8434c2766a78 Mon Sep 17 00:00:00 2001
+From: Jordan Blake <jordan.blake@example.org>
+Date: Tue, 20 Oct 2026 12:00:00 +0000
+Subject: [PATCH 1/2] Pin the invalid choice message format in a test
+
+---
+ tests/test_types/test_Choice.py | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/tests/test_types/test_Choice.py b/tests/test_types/test_Choice.py
+index c34f516..e05c1d1 100644
+--- a/tests/test_types/test_Choice.py
++++ b/tests/test_types/test_Choice.py
+@@ -5,3 +5,9 @@ def test_choice_get_invalid_choice_message():
+     choice = click.Choice(["a", "b", "c"])
+     message = choice.get_invalid_choice_message("d", ctx=None)
+     assert message == "'d' is not one of 'a', 'b', 'c'."
++
++
++def test_choice_invalid_message_lists_all_choices():
++    choice = click.Choice(["foo", "bar", "baz"])
++    message = choice.get_invalid_choice_message("bax", ctx=None)
++    assert message == "'bax' is not one of 'foo', 'bar', 'baz'."
+-- 
+2.50.1
+
+
+From 2252eaaf1006e82f55f510d13e56545c51226f95 Mon Sep 17 00:00:00 2001
+From: Jordan Blake <jordan.blake@example.org>
+Date: Fri, 20 Nov 2026 11:30:00 +0000
+Subject: [PATCH 2/2] Suggest the closest choice for an invalid Choice value
+
+---
+ CHANGES.md         |  3 +++
+ src/click/types.py | 19 +++++++++++++++++--
+ 2 files changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/CHANGES.md b/CHANGES.md
+index 3efb850..7e14f1b 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -3,6 +3,9 @@
+ Unreleased
+ 
+ - Drop support for Python 3.10. {pr}`3920` {pr}`3921`
++- The error for an invalid {class}`Choice` value suggests the closest choice
++  when one is near, for example `'bax' is not one of 'foo', 'bar', 'baz'. Did
++  you mean 'baz'?`
+ - A parameter name that is not a valid Python identifier, or that is a Python
+   keyword, is deprecated and raises `TypeError` in Click 9.0. {pr}`3866`
+ - An {class}`Option` name written as a Python identifier is deprecated when it
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..33c683c 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -460,16 +460,31 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+     def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:
+         """Get the error message when the given choice is invalid.
+ 
++        If one choice is close to the given value, the message ends with
++        a suggestion: ``Did you mean 'baz'?``.
++
+         :param value: The invalid value.
+ 
++        .. versionchanged:: 8.6
++            Suggest the closest choice.
++
+         .. versionadded:: 8.2
+         """
+-        choices_str = ", ".join(map(repr, self._normalized_mapping(ctx=ctx).values()))
+-        return ngettext(
++        import difflib
++
++        choices = list(self._normalized_mapping(ctx=ctx).values())
++        choices_str = ", ".join(map(repr, choices))
++        message = ngettext(
+             "{value!r} is not {choice}.",
+             "{value!r} is not one of {choices}.",
+             len(self.choices),
+         ).format(value=value, choice=choices_str, choices=choices_str)
++        close = difflib.get_close_matches(str(value), [str(c) for c in choices], n=1)
++
++        if close:
++            message += " " + _("Did you mean {choice!r}?").format(choice=close[0])
++
++        return message
+ 
+     def __repr__(self) -> str:
+         return _("Choice({choices})").format(choices=list(self.choices))
+-- 
+2.50.1
+

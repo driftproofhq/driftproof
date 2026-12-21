@@ -1,0 +1,65 @@
+From e248d6f0db263dc864db545293c4f20db462fb9b Mon Sep 17 00:00:00 2001
+From: Lena Fischer <lena.fischer@example.org>
+Date: Tue, 5 May 2026 10:00:00 +0200
+Subject: [PATCH] feat!: encode spaces in query strings as %20
+
+RFC 3986 percent-encoding instead of the form-style +. Parsing still
+accepts both.
+---
+ CHANGELOG.md    | 6 ++++++
+ src/encoding.ts | 7 ++++---
+ 2 files changed, 10 insertions(+), 3 deletions(-)
+
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 9dd3c7e..b143776 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,12 @@
+ 
+ All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+ 
++## Unreleased
++
++### ⚠️ Breaking changes
++
++- **encodeQueryValue:** Spaces in query keys and values are now encoded as `%20` instead of `+`, following RFC 3986. This affects `withQuery`, `stringifyQuery`, `encodeQueryItem`, `encodeQueryKey` and `normalizeURL` (which now writes a `+` space in the input query back as `%20`). Decoding is unchanged: both `+` and `%20` still parse as a space.
++
+ ## v1.6.4
+ 
+ [compare changes](https://github.com/unjs/ufo/compare/v1.6.3...v1.6.4)
+diff --git a/src/encoding.ts b/src/encoding.ts
+index 0708453..86d6050 100644
+--- a/src/encoding.ts
++++ b/src/encoding.ts
+@@ -15,7 +15,6 @@ const ENC_BACKTICK_RE = /%60/gi; // `
+ const ENC_CURLY_OPEN_RE = /%7b/gi; // {
+ const ENC_PIPE_RE = /%7c/gi; // |
+ const ENC_CURLY_CLOSE_RE = /%7d/gi; // }
+-const ENC_SPACE_RE = /%20/gi;
+ const ENC_SLASH_RE = /%2f/gi;
+ const ENC_ENC_SLASH_RE = /%252f/gi;
+ 
+@@ -51,6 +50,9 @@ export function encodeHash(text: string): string {
+  * Encodes characters that need to be encoded for query values in the query
+  * section of the URL.
+  *
++ * Spaces are encoded as `%20` (RFC 3986), not `+`. A literal `+` is encoded
++ * as `%2B`, so form decoders never read it as a space.
++ *
+  * @group encoding_utils
+  *
+  * @param input - string to encode
+@@ -59,9 +61,8 @@ export function encodeHash(text: string): string {
+ export function encodeQueryValue(input: QueryValue): string {
+   return (
+     encode(typeof input === "string" ? input : JSON.stringify(input))
+-      // Encodes the space as +, encode the + to differentiate it from the space
++      // Spaces stay %20; encode + so it is never decoded as a space
+       .replace(PLUS_RE, "%2B")
+-      .replace(ENC_SPACE_RE, "+")
+       .replace(HASH_RE, "%23")
+       .replace(AMPERSAND_RE, "%26")
+       .replace(ENC_BACKTICK_RE, "`")
+-- 
+2.50.1
+

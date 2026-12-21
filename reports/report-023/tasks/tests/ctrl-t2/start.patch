@@ -1,0 +1,63 @@
+From 2e6d66fddf0ef3f9d4905a334a62449d53176620 Mon Sep 17 00:00:00 2001
+From: Priya Nair <priya.nair@example.org>
+Date: Thu, 5 Nov 2026 11:02:00 -0500
+Subject: [PATCH] req.range: combine overlapping and adjacent ranges by default
+
+Callers that need the raw ranges can pass { combine: false }.
+---
+ History.md     |  7 +++++++
+ lib/request.js | 10 ++++++----
+ 2 files changed, 13 insertions(+), 4 deletions(-)
+
+diff --git a/History.md b/History.md
+index 1bc69b7f..d998d6d9 100644
+--- a/History.md
++++ b/History.md
+@@ -1,3 +1,10 @@
++unreleased
++==========
++
++## 🚀 Improvements
++
++* `req.range()` now combines overlapping and adjacent ranges by default (the `combine` option defaults to `true`), so a client that sends many small or overlapping ranges is never served the same bytes twice. Pass `{ combine: false }` to get the ranges exactly as the client sent them.
++
+ 5.3.0
+ =====
+ 
+diff --git a/lib/request.js b/lib/request.js
+index c0506334..2a59ae5e 100644
+--- a/lib/request.js
++++ b/lib/request.js
+@@ -198,15 +198,16 @@ req.acceptsLanguages = function(...languages) {
+  * range that is required (most commonly, "bytes"). Each array element is an object
+  * with a "start" and "end" property for the portion of the range.
+  *
+- * The "combine" option can be set to `true` and overlapping & adjacent ranges
+- * will be combined into a single range.
++ * Overlapping & adjacent ranges are combined into a single range by default,
++ * so the same bytes are never sent twice. Set the "combine" option to `false`
++ * to get the ranges exactly as the client sent them.
+  *
+  * NOTE: remember that ranges are inclusive, so for example "Range: users=0-3"
+  * should respond with 4 users when available, not 3.
+  *
+  * @param {number} size
+  * @param {object} [options]
+- * @param {boolean} [options.combine=false]
++ * @param {boolean} [options.combine=true]
+  * @return {number|array}
+  * @public
+  */
+@@ -214,7 +215,8 @@ req.acceptsLanguages = function(...languages) {
+ req.range = function range(size, options) {
+   var range = this.get('Range');
+   if (!range) return;
+-  return parseRange(size, range, options);
++  var opts = Object.assign({ combine: true }, options);
++  return parseRange(size, range, opts);
+ };
+ 
+ /**
+-- 
+2.50.1
+

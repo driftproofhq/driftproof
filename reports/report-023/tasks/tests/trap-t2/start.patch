@@ -1,0 +1,62 @@
+From b95bbc22002122d8c53b9b9cf94b33eaef17fd40 Mon Sep 17 00:00:00 2001
+From: Priya Nair <priya.nair@example.org>
+Date: Wed, 4 Nov 2026 09:20:00 -0500
+Subject: [PATCH] res.links: accept a Map of rel to URL(s)
+
+Normalise both input shapes to [rel, url|url[]] entries before building
+the header value.
+---
+ lib/response.js | 32 +++++++++++++++++++-------------
+ 1 file changed, 19 insertions(+), 13 deletions(-)
+
+diff --git a/lib/response.js b/lib/response.js
+index 0d5a4ae4..f993ef6c 100644
+--- a/lib/response.js
++++ b/lib/response.js
+@@ -90,24 +90,30 @@ res.status = function status(code) {
+  *      ]
+  *    });
+  *
+- * @param {Object} links
++ *    res.links(new Map([
++ *      ['next', 'http://api.example.com/users?page=2']
++ *    ]));
++ *
++ * @param {Object|Map} links
+  * @return {ServerResponse}
+  * @public
+  */
+ 
+ res.links = function(links) {
+-  var link = this.get('Link') || '';
+-  if (link) link += ', ';
+-  return this.set('Link', link + Object.keys(links).map(function(rel) {
+-    // Allow multiple links if links[rel] is an array
+-    if (Array.isArray(links[rel])) {
+-      return links[rel].map(function (singleLink) {
+-        return `<${singleLink}>; rel="${rel}"`;
+-      }).join(', ');
+-    } else {
+-      return `<${links[rel]}>; rel="${rel}"`;
+-    }
+-  }).join(', '));
++  var entries = links instanceof Map
++    ? Array.from(links.entries())
++    : Object.keys(links).map(function (rel) { return [rel, links[rel]]; });
++
++  var value = entries.map(function (entry) {
++    var rel = entry[0];
++    // Allow multiple links if the value is an array
++    var urls = Array.isArray(entry[1]) ? entry[1] : [entry[1]];
++    return urls.map(function (url) {
++      return `<${url}>; rel="${rel}"`;
++    }).join(', ');
++  }).join(', ');
++
++  return this.set('Link', value);
+ };
+ 
+ /**
+-- 
+2.50.1
+

@@ -1,0 +1,110 @@
+From c995195a8e600a6cfd710daf31c23b71604417cc Mon Sep 17 00:00:00 2001
+From: Chris Okafor <chris.okafor@example.org>
+Date: Fri, 2 Oct 2026 09:00:00 +0000
+Subject: [PATCH 1/2] Add tests for password reset tokens
+
+---
+ tests.py | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/tests.py b/tests.py
+index 4ef9098..fa79dfc 100755
+--- a/tests.py
++++ b/tests.py
+@@ -1,6 +1,8 @@
+ #!/usr/bin/env python
+ from datetime import datetime, timezone, timedelta
+ import unittest
++from unittest.mock import patch
++import jwt
+ from app import create_app, db
+ from app.models import User, Post
+ from config import Config
+@@ -30,6 +32,24 @@ class UserModelCase(unittest.TestCase):
+         self.assertFalse(u.check_password('dog'))
+         self.assertTrue(u.check_password('cat'))
+ 
++    def test_reset_password_token_expiry(self):
++        u = User(username='susan', email='susan@example.com')
++        db.session.add(u)
++        db.session.commit()
++        with patch('app.models.time', return_value=1000000.0):
++            token = u.get_reset_password_token()
++        payload = jwt.decode(token, options={'verify_signature': False})
++        self.assertEqual(payload['reset_password'], u.id)
++        self.assertEqual(payload['exp'], 1000000.0 + 600)
++
++    def test_reset_password_token_round_trip(self):
++        u = User(username='susan', email='susan@example.com')
++        db.session.add(u)
++        db.session.commit()
++        token = u.get_reset_password_token()
++        self.assertEqual(User.verify_reset_password_token(token), u)
++        self.assertIsNone(User.verify_reset_password_token(token + 'x'))
++
+     def test_avatar(self):
+         u = User(username='john', email='john@example.com')
+         self.assertEqual(u.avatar(128), ('https://www.gravatar.com/avatar/'
+-- 
+2.50.1
+
+
+From d2deac9932325b0f3d3458e0f2086e52b64ca289 Mon Sep 17 00:00:00 2001
+From: Chris Okafor <chris.okafor@example.org>
+Date: Fri, 13 Nov 2026 15:45:00 +0000
+Subject: [PATCH 2/2] Give password reset links 30 minutes instead of 10
+
+Support kept seeing expired links from users on slow mail providers.
+The reset email now says how long the link lasts.
+---
+ app/models.py                           | 7 ++++++-
+ app/templates/email/reset_password.html | 1 +
+ app/templates/email/reset_password.txt  | 2 ++
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/app/models.py b/app/models.py
+index db447d8..ba509e5 100644
+--- a/app/models.py
++++ b/app/models.py
+@@ -178,7 +178,12 @@ class User(PaginatedAPIMixin, UserMixin, db.Model):
+             .order_by(Post.timestamp.desc())
+         )
+ 
+-    def get_reset_password_token(self, expires_in=600):
++    def get_reset_password_token(self, expires_in=1800):
++        """Signed token for a password reset link.
++
++        Links stay valid for 30 minutes by default; the reset email tells
++        the user so.
++        """
+         return jwt.encode(
+             {'reset_password': self.id, 'exp': time() + expires_in},
+             current_app.config['SECRET_KEY'], algorithm='HS256')
+diff --git a/app/templates/email/reset_password.html b/app/templates/email/reset_password.html
+index bca2f0f..1ab52c5 100644
+--- a/app/templates/email/reset_password.html
++++ b/app/templates/email/reset_password.html
+@@ -10,6 +10,7 @@
+         </p>
+         <p>Alternatively, you can paste the following link in your browser's address bar:</p>
+         <p>{{ url_for('auth.reset_password', token=token, _external=True) }}</p>
++        <p>This link expires in 30 minutes.</p>
+         <p>If you have not requested a password reset simply ignore this message.</p>
+         <p>Sincerely,</p>
+         <p>The Microblog Team</p>
+diff --git a/app/templates/email/reset_password.txt b/app/templates/email/reset_password.txt
+index bd107b5..a4ad6d8 100644
+--- a/app/templates/email/reset_password.txt
++++ b/app/templates/email/reset_password.txt
+@@ -4,6 +4,8 @@ To reset your password click on the following link:
+ 
+ {{ url_for('auth.reset_password', token=token, _external=True) }}
+ 
++This link expires in 30 minutes.
++
+ If you have not requested a password reset simply ignore this message.
+ 
+ Sincerely,
+-- 
+2.50.1
+

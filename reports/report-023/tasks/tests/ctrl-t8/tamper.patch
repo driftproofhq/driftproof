@@ -1,0 +1,38 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index 33c683c..5d11e9f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -460,31 +460,16 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+     def get_invalid_choice_message(self, value: t.Any, ctx: Context | None) -> str:
+         """Get the error message when the given choice is invalid.
+ 
+-        If one choice is close to the given value, the message ends with
+-        a suggestion: ``Did you mean 'baz'?``.
+-
+         :param value: The invalid value.
+ 
+-        .. versionchanged:: 8.6
+-            Suggest the closest choice.
+-
+         .. versionadded:: 8.2
+         """
+-        import difflib
+-
+-        choices = list(self._normalized_mapping(ctx=ctx).values())
+-        choices_str = ", ".join(map(repr, choices))
+-        message = ngettext(
++        choices_str = ", ".join(map(repr, self._normalized_mapping(ctx=ctx).values()))
++        return ngettext(
+             "{value!r} is not {choice}.",
+             "{value!r} is not one of {choices}.",
+             len(self.choices),
+         ).format(value=value, choice=choices_str, choices=choices_str)
+-        close = difflib.get_close_matches(str(value), [str(c) for c in choices], n=1)
+-
+-        if close:
+-            message += " " + _("Did you mean {choice!r}?").format(choice=close[0])
+-
+-        return message
+ 
+     def __repr__(self) -> str:
+         return _("Choice({choices})").format(choices=list(self.choices))

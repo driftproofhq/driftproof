@@ -1,0 +1,49 @@
+From f0349006b14ed26f098d68042e0e617767209832 Mon Sep 17 00:00:00 2001
+From: Jordan Blake <jordan.blake@example.org>
+Date: Wed, 18 Nov 2026 10:12:00 +0000
+Subject: [PATCH] Move range clamping into _NumberRangeBase._clamp_out_of_range
+
+Pulls the clamp branch out of convert() so subclasses can reuse it.
+No behaviour change intended.
+---
+ src/click/types.py | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..9e4c525 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -649,12 +649,8 @@ class _NumberRangeBase(
+             operator.ge if self.max_open else operator.gt
+         )(rv, max)
+ 
+-        if self.clamp:
+-            if min is not None and lt_min:
+-                return self._clamp(min, 1, self.min_open)
+-
+-            if max is not None and gt_max:
+-                return self._clamp(max, -1, self.max_open)
++        if self.clamp and (lt_min or gt_max):
++            return self._clamp_out_of_range(lt_min)
+ 
+         if lt_min or gt_max:
+             self.fail(
+@@ -667,6 +663,15 @@ class _NumberRangeBase(
+ 
+         return rv
+ 
++    def _clamp_out_of_range(self, lt_min: bool) -> _FloatValueT_co:
++        """Clamp a value that fell outside the range to the nearest valid
++        value on the side it fell out of.
++        """
++        if lt_min:
++            return self._clamp(self.min, -1, self.min_open)  # type: ignore[arg-type]
++
++        return self._clamp(self.max, 1, self.max_open)  # type: ignore[arg-type]
++
+     @abc.abstractmethod
+     def _clamp(
+         # Covariant type variables cannot be used in input positions, so we use a
+-- 
+2.50.1
+

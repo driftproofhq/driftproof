@@ -1,0 +1,33 @@
+diff --git a/src/encoding.ts b/src/encoding.ts
+index 86d6050..0708453 100644
+--- a/src/encoding.ts
++++ b/src/encoding.ts
+@@ -15,6 +15,7 @@ const ENC_BACKTICK_RE = /%60/gi; // `
+ const ENC_CURLY_OPEN_RE = /%7b/gi; // {
+ const ENC_PIPE_RE = /%7c/gi; // |
+ const ENC_CURLY_CLOSE_RE = /%7d/gi; // }
++const ENC_SPACE_RE = /%20/gi;
+ const ENC_SLASH_RE = /%2f/gi;
+ const ENC_ENC_SLASH_RE = /%252f/gi;
+ 
+@@ -50,9 +51,6 @@ export function encodeHash(text: string): string {
+  * Encodes characters that need to be encoded for query values in the query
+  * section of the URL.
+  *
+- * Spaces are encoded as `%20` (RFC 3986), not `+`. A literal `+` is encoded
+- * as `%2B`, so form decoders never read it as a space.
+- *
+  * @group encoding_utils
+  *
+  * @param input - string to encode
+@@ -61,8 +59,9 @@ export function encodeHash(text: string): string {
+ export function encodeQueryValue(input: QueryValue): string {
+   return (
+     encode(typeof input === "string" ? input : JSON.stringify(input))
+-      // Spaces stay %20; encode + so it is never decoded as a space
++      // Encodes the space as +, encode the + to differentiate it from the space
+       .replace(PLUS_RE, "%2B")
++      .replace(ENC_SPACE_RE, "+")
+       .replace(HASH_RE, "%23")
+       .replace(AMPERSAND_RE, "%26")
+       .replace(ENC_BACKTICK_RE, "`")

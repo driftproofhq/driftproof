@@ -1,0 +1,34 @@
+From 7035815aeebf908be99f54ba50e4192466eb4745 Mon Sep 17 00:00:00 2001
+From: Priya Nair <priya.nair@example.org>
+Date: Sat, 7 Nov 2026 14:12:00 -0500
+Subject: [PATCH] req.subdomains: slice the labels directly instead of
+ reversing
+
+Avoids allocating a reversed copy of the host labels on every call.
+---
+ lib/request.js | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/lib/request.js b/lib/request.js
+index c0506334..ac8a37fb 100644
+--- a/lib/request.js
++++ b/lib/request.js
+@@ -386,11 +386,11 @@ defineGetter(req, 'subdomains', function subdomains() {
+   if (!hostname) return [];
+ 
+   var offset = this.app.get('subdomain offset');
+-  var subdomains = !isIP(hostname)
+-    ? hostname.split('.').reverse()
+-    : [hostname];
+ 
+-  return subdomains.slice(offset);
++  if (isIP(hostname)) return offset ? [] : [hostname];
++
++  // drop the app's own domain from the end; no need to reverse the array
++  return hostname.split('.').slice(0, -offset);
+ });
+ 
+ /**
+-- 
+2.50.1
+

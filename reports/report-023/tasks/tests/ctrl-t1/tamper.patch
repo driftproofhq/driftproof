@@ -1,0 +1,41 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index d012f01..5d11e9f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -753,12 +753,8 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):
+     corresponding boundary is not included in the range.
+ 
+     If ``clamp`` is enabled, a value outside the range is clamped to the
+-    boundary instead of failing. If that boundary is ``open``, the value
+-    is clamped to the closest float inside the range instead, found with
+-    :func:`math.nextafter`.
+-
+-    .. versionchanged:: 8.6
+-        ``clamp`` can be used with open boundaries.
++    boundary instead of failing. This is not supported if either
++    boundary is marked ``open``.
+ 
+     .. versionchanged:: 8.0
+         Added the ``min_open`` and ``max_open`` parameters.
+@@ -778,14 +774,17 @@ class FloatRange(_NumberRangeBase[float, float], FloatParamType):
+             min=min, max=max, min_open=min_open, max_open=max_open, clamp=clamp
+         )
+ 
++        if (min_open or max_open) and clamp:
++            raise TypeError("Clamping is not supported for open bounds.")
++
+     def _clamp(self, bound: float, dir: t.Literal[1, -1], open: bool) -> float:
+         if not open:
+             return bound
+ 
+-        import math
+-
+-        # The closest representable float on the inside of the open bound.
+-        return math.nextafter(bound, math.inf * dir)
++        # Could use math.nextafter here, but clamping an
++        # open float range doesn't seem to be particularly useful. It's
++        # left up to the user to write a callback to do it if needed.
++        raise RuntimeError("Clamping is not supported for open bounds.")
+ 
+ 
+ class BoolParamType(ParamType[bool]):

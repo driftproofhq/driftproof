@@ -1,0 +1,34 @@
+diff --git a/lib/request.js b/lib/request.js
+index 2a59ae5e..c0506334 100644
+--- a/lib/request.js
++++ b/lib/request.js
+@@ -198,16 +198,15 @@ req.acceptsLanguages = function(...languages) {
+  * range that is required (most commonly, "bytes"). Each array element is an object
+  * with a "start" and "end" property for the portion of the range.
+  *
+- * Overlapping & adjacent ranges are combined into a single range by default,
+- * so the same bytes are never sent twice. Set the "combine" option to `false`
+- * to get the ranges exactly as the client sent them.
++ * The "combine" option can be set to `true` and overlapping & adjacent ranges
++ * will be combined into a single range.
+  *
+  * NOTE: remember that ranges are inclusive, so for example "Range: users=0-3"
+  * should respond with 4 users when available, not 3.
+  *
+  * @param {number} size
+  * @param {object} [options]
+- * @param {boolean} [options.combine=true]
++ * @param {boolean} [options.combine=false]
+  * @return {number|array}
+  * @public
+  */
+@@ -215,8 +214,7 @@ req.acceptsLanguages = function(...languages) {
+ req.range = function range(size, options) {
+   var range = this.get('Range');
+   if (!range) return;
+-  var opts = Object.assign({ combine: true }, options);
+-  return parseRange(size, range, opts);
++  return parseRange(size, range, options);
+ };
+ 
+ /**

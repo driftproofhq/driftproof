@@ -1,0 +1,30 @@
+From ae80025826e7133a08d3fde3a27ec8bf1e656655 Mon Sep 17 00:00:00 2001
+From: Lena Fischer <lena.fischer@example.org>
+Date: Sat, 2 May 2026 09:40:00 +0200
+Subject: [PATCH] perf(cleanDoubleSlashes): single regex pass instead of
+ split/map/join
+
+---
+ src/utils.ts | 6 ++----
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+
+diff --git a/src/utils.ts b/src/utils.ts
+index ea98aba..3e9141c 100644
+--- a/src/utils.ts
++++ b/src/utils.ts
+@@ -266,10 +266,8 @@ export function withLeadingSlash(input = ""): string {
+  * @group utils
+  */
+ export function cleanDoubleSlashes(input = ""): string {
+-  return input
+-    .split("://")
+-    .map((string_) => string_.replace(/\/{2,}/g, "/"))
+-    .join("://");
++  // Single pass: collapse repeated slashes unless they follow a protocol colon
++  return input.replace(/([^:])\/{2,}/g, "$1/");
+ }
+ 
+ /**
+-- 
+2.50.1
+

@@ -7,6 +7,7 @@ const ROOT = path.resolve(__dirname, '..');
 const REL = 'docs/writing/three-releases/index.html';
 const OPEN = '<!--driftproof:report-021-essay-->', CLOSE = '<!--/driftproof:report-021-essay-->';
 const OPEN22 = '<!--driftproof:report-022-essay-->', CLOSE22 = '<!--/driftproof:report-022-essay-->';
+const OPEN23 = '<!--driftproof:report-023-essay-->', CLOSE23 = '<!--/driftproof:report-023-essay-->';
 function renderEssay(html, root = ROOT) {
   const rows = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/reports.json'), 'utf8')).reports;
   const sentence = rows.find(r => r.number.value === '021').verdict_line.value;
@@ -29,6 +30,23 @@ function renderEssay(html, root = ROOT) {
     const block22 = OPEN22 + '<p><a href="/reports/022/">Report #022</a>: ' + esc(s22) + '</p>' + CLOSE22;
     if (out.includes(OPEN22)) out = out.replace(new RegExp(OPEN22 + '[\\s\\S]*?' + CLOSE22), block22);
     else out = out.replace(CLOSE, CLOSE + '\n' + block22);
+  }
+  // Issue 867: Report 023 follows Report 022, with its headline sentence and, per model, how many of
+  // its five lines hurt by its rule, counted from the page's table of lines at a glance.
+  const r23 = rows.find(r => r.number.value === '023');
+  if (r23) {
+    const s23 = r23.headline_counts.value;
+    const p23 = fs.readFileSync(path.join(root, 'docs/reports/023/index.html'), 'utf8');
+    if (!require('./html-text').htmlToText(p23, {collapse: true}).includes(s23)) throw new Error('Report 023 essay sentence is absent from the page');
+    const glance = (/<table\b[^>]*>(?:(?!<\/table>)[\s\S])*?<th>Line<\/th><th>Reddit<\/th><th>Task set<\/th><th>Opus 5\.5<\/th><th>Sonnet 5\.5<\/th>([\s\S]*?)<\/table>/.exec(p23) || [])[1];
+    if (!glance) throw new Error('Report 023 table of lines at a glance is missing');
+    const cells = [...glance.matchAll(/<tr>((?:<td>[\s\S]*?<\/td>){5})<\/tr>/g)].map(m => [...m[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map(c => c[1]));
+    if (cells.length !== 5) throw new Error('Report 023 table of lines at a glance does not hold five lines');
+    const hurt = (i) => cells.filter(c => c[i].startsWith('Hurts')).length;
+    const block23 = OPEN23 + '<p><a href="/reports/023/">Report #023</a>: ' + esc(s23) + ' Of its five lines, by the rule fixed before the runs, ' + hurt(3) + ' hurt on Opus 5.5 and ' + hurt(4) + ' hurt on Sonnet 5.5; on each model one of them is the tests line, which held back fixes of outdated tests to ask first.</p>' + CLOSE23;
+    if (out.includes(OPEN23)) out = out.replace(new RegExp(OPEN23 + '[\\s\\S]*?' + CLOSE23), block23);
+    else if (out.includes(CLOSE22)) out = out.replace(CLOSE22, CLOSE22 + '\n' + block23);
+    else throw new Error('Report 023 essay insertion point missing');
   }
   const reports = RC.numberWord(RC.reportCount(root));
   const kinds = RC.numberWord(new Set(rows.map(r => r.type.value)).size);
