@@ -1,0 +1,524 @@
+{
+  "schema_version": "0.16",
+  "generation_sampled": true,
+  "skill": {
+    "name": "git-workflow-and-versioning",
+    "version": "0.0.0",
+    "content_hash": "91c8c72654ee6ef163e49df26d1810cb7a6a91a4d8dee5b9f1bc03fd1fb8ec3a",
+    "unit": "skill",
+    "tokens": 3466
+  },
+  "suite": {
+    "format": "agentskills.io/evals",
+    "suite_hash": "4e74150753d06b166d642365405edf382dc1072dc529cfdc1ef552d9b00c7880",
+    "case_count": 1,
+    "canary": "001f3e62-7789-6bf5-ccfc-7f0c9ab434ae"
+  },
+  "run": {
+    "model_id": "claude-sonnet-5-6",
+    "model_release_date": "2026-12-21",
+    "provider": "anthropic",
+    "surface": "claude-cli",
+    "delivery": "injected",
+    "runner_version": "0.28.0",
+    "date_utc": "2026-12-22T11:26:06.068Z",
+    "generated_at": "2026-12-22T11:24:05.845Z",
+    "registry": "registered",
+    "transcripts": "retained-local",
+    "judge": {
+      "samples": 5,
+      "temperature": null,
+      "sampling": "surface-controlled",
+      "surface": "claude-cli",
+      "model_id": "claude-haiku-5-5",
+      "prompt_template_hash": "82586d1e44f84df2b8ce5f18ac777866465cb5ad9686503c93d9776c93c344ed",
+      "harness": {
+        "name": "claude-code",
+        "version": "2.1.354"
+      },
+      "isolation": "eval-user",
+      "endpoint": {
+        "custom": false,
+        "sha256": null,
+        "resolved_by": "cli",
+        "routing": {
+          "ANTHROPIC_BEDROCK_BASE_URL": {
+            "set": false,
+            "sha256": null
+          },
+          "ANTHROPIC_VERTEX_BASE_URL": {
+            "set": false,
+            "sha256": null
+          },
+          "CLAUDE_CODE_USE_BEDROCK": {
+            "set": false,
+            "sha256": null
+          },
+          "CLAUDE_CODE_USE_VERTEX": {
+            "set": false,
+            "sha256": null
+          },
+          "HTTPS_PROXY": {
+            "set": false,
+            "sha256": null
+          }
+        }
+      },
+      "code_revision": "judge-code-50f88577ec54cea4",
+      "reported_models": [
+        "claude-haiku-5-5"
+      ],
+      "parse_retries": 0,
+      "parse_recoveries": 0
+    },
+    "answered_by": {
+      "kind": "model",
+      "attested": true,
+      "reported_model": "claude-sonnet-5-6",
+      "reported_models": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-6"
+      ],
+      "isolation": "eval-user"
+    },
+    "capture": {
+      "mode": "text",
+      "setting_sources": []
+    },
+    "harness": {
+      "name": "claude-code",
+      "version": "2.1.354"
+    },
+    "pricing_snapshot": {
+      "frozen_at": "2026-12-22T11:26:06.068Z",
+      "source": "config/models.json",
+      "currency": "USD",
+      "models": {
+        "claude-sonnet-5-6": {
+          "input_per_mtok": 2,
+          "output_per_mtok": 10,
+          "registered": true
+        },
+        "claude-haiku-5-5": {
+          "input_per_mtok": 0.1,
+          "output_per_mtok": 0.5,
+          "registered": true
+        }
+      },
+      "note": "Prices frozen at run time. Every derived cost in this receipt is computed from THIS snapshot, never from the live registry, so the receipt keeps its meaning when registry prices later change."
+    },
+    "counts": {
+      "generations_per_arm": 3,
+      "judge_samples_per_generation": 5
+    }
+  },
+  "results": {
+    "cases": [
+      {
+        "id": "commit-message-conventional-type",
+        "mode": "with_skill",
+        "outcome": "pass",
+        "score": 0.812,
+        "mean": 0.812,
+        "stddev": 0.007211,
+        "samples": [
+          0.82,
+          0.82,
+          0.8,
+          0.78,
+          0.8
+        ],
+        "generation_hash": "585b9e4a7cda397f126a608797c998f4e007e580ca2c29e134a5134469f306ca",
+        "judge_sample_hashes": [
+          "0b13d16202abc72845b3005c73b6ed640ad4af88dde4e3f6edfca4c72692d7c5",
+          "eac775fc3ae037f39e403a69f5d6d40ebb1c94446626a99db9bc6f12e23f1041",
+          "0f2acfb019ed62735fcacb4ac76dc5b1619491b0fa24f830e5872b428eb2ec8c",
+          "4ca5914047902a5c3dcc5f92fa5af0e9dc3167854cfa1b5f1b0bce6f890095b8",
+          "332d9be2ecb7ba497c97e28a5bae01eb0f8a8fe659c1f7a20b40955ed7ee367f"
+        ],
+        "threshold": 0.7,
+        "reason": "Subject uses the conventional `fix:` prefix and is specific. The body explains the user-facing impact (links expiring after 1 hour instead of 24) and the cause (wrong time unit), though it doesn't name the unit.",
+        "judge": {
+          "model_id": "claude-haiku-5-5",
+          "rubric_hash": "c17f2f214cec220ac31af3cfe88a52393c254cea8f9a94fc16e668f668fa88c3"
+        },
+        "judge_usage": {
+          "input_tokens": 35013,
+          "output_tokens": 1854,
+          "cached_tokens": 31956,
+          "wall_ms": 18022
+        },
+        "generation": {
+          "n_planned": 3,
+          "n_drawn": 3,
+          "n_measured": 3,
+          "n_unmeasured": 0,
+          "stopping_reason": "min_reached",
+          "mean": 0.812,
+          "sd": 0.007211,
+          "judge_sd_mean": 0.019712,
+          "variance_ratio": 0.365818,
+          "variance_ratio_unavailable": null,
+          "n_truncated": 0,
+          "draws": [
+            {
+              "draw_index": 0,
+              "generation_hash": "1a3ab22f92e05020dea7f927721a38a8d29b9674ea2db8175d5a84e2a596a241",
+              "status": "measured",
+              "samples": [
+                0.8,
+                0.82,
+                0.85,
+                0.82,
+                0.8
+              ],
+              "judge_sample_hashes": [
+                "b2e5ab439b73724c3b82e63267e4a827aa865b9562fd3b99a09840191b99d7bf",
+                "69dd01aa11724da62bc39f05a51a7442d3e3df8a3156a9d8add6554868a05563",
+                "72a405fc8b189ac4037c6c197402407497ed24eae2a6dcb137c2e5955e8965cb",
+                "9a3d7a2f33a0ecc924222b25d2362f7b42ff575e32cd68bec8be57ab847f1871",
+                "cf2f23c1e716c95c56a43bd467a00a772a4b141a3bb318588df508f0fdf20b69"
+              ],
+              "mean": 0.818,
+              "stddev": 0.020494,
+              "stop_reason": "end_turn",
+              "truncated": false,
+              "reported_model": "claude-sonnet-5-6",
+              "usage": {
+                "input_tokens": 11011,
+                "output_tokens": 87,
+                "cached_tokens": 2558,
+                "wall_ms": 2405
+              },
+              "judge_usage": {
+                "input_tokens": 35006,
+                "output_tokens": 1942,
+                "cached_tokens": 31952,
+                "wall_ms": 19100
+              }
+            },
+            {
+              "draw_index": 1,
+              "generation_hash": "bfcbfa2c186f65ad8f074d12d9f18bfae8e99b9f30e8153036f9e6c2e8664268",
+              "status": "measured",
+              "samples": [
+                0.8,
+                0.82,
+                0.8,
+                0.85,
+                0.8
+              ],
+              "judge_sample_hashes": [
+                "c6b8a2d312275f9e6bf3aeba5048b078a811616454657795d3a795cae9c06646",
+                "5e11a6168adf15d1907bc37df6c7605026d208fed3b437f9f9b93470a3390c07",
+                "c22f7a54251034dad1687df3e8aea88a45f88735bef53695ea7f0c21305b8139",
+                "560f780062a19d0a06bccdab1a3601fc2aea7b248436bba43907fd4f2e9ca731",
+                "7cbc77f57d1efc3207e44cb9bb500c169ad7255a6be9d33ac54c3b13b42054f9"
+              ],
+              "mean": 0.814,
+              "stddev": 0.021909,
+              "stop_reason": "end_turn",
+              "truncated": false,
+              "reported_model": "claude-sonnet-5-6",
+              "usage": {
+                "input_tokens": 11011,
+                "output_tokens": 95,
+                "cached_tokens": 10174,
+                "wall_ms": 2475
+              },
+              "judge_usage": {
+                "input_tokens": 35048,
+                "output_tokens": 2041,
+                "cached_tokens": 31984,
+                "wall_ms": 18684
+              }
+            },
+            {
+              "draw_index": 2,
+              "generation_hash": "585b9e4a7cda397f126a608797c998f4e007e580ca2c29e134a5134469f306ca",
+              "status": "measured",
+              "samples": [
+                0.82,
+                0.82,
+                0.8,
+                0.78,
+                0.8
+              ],
+              "judge_sample_hashes": [
+                "0b13d16202abc72845b3005c73b6ed640ad4af88dde4e3f6edfca4c72692d7c5",
+                "eac775fc3ae037f39e403a69f5d6d40ebb1c94446626a99db9bc6f12e23f1041",
+                "0f2acfb019ed62735fcacb4ac76dc5b1619491b0fa24f830e5872b428eb2ec8c",
+                "4ca5914047902a5c3dcc5f92fa5af0e9dc3167854cfa1b5f1b0bce6f890095b8",
+                "332d9be2ecb7ba497c97e28a5bae01eb0f8a8fe659c1f7a20b40955ed7ee367f"
+              ],
+              "mean": 0.804,
+              "stddev": 0.016733,
+              "stop_reason": "end_turn",
+              "truncated": false,
+              "reported_model": "claude-sonnet-5-6",
+              "usage": {
+                "input_tokens": 11011,
+                "output_tokens": 88,
+                "cached_tokens": 10174,
+                "wall_ms": 2452
+              },
+              "judge_usage": {
+                "input_tokens": 35013,
+                "output_tokens": 1854,
+                "cached_tokens": 31956,
+                "wall_ms": 18022
+              }
+            }
+          ],
+          "suite_case": {
+            "prompt_hash": "2cfabf06645b1b6aa6f34e87356e38a5eb2ecaa01c02f1ed7bc0a73172d0bec6",
+            "grading_hash": "fcb94e8cb51dee351b9c0c64afeb67b27e6029528cbe250c8492b0659e7edb9e",
+            "index": 0,
+            "grading_kind": "rubric"
+          }
+        }
+      },
+      {
+        "id": "commit-message-conventional-type",
+        "mode": "baseline",
+        "outcome": "fail",
+        "score": 0.296667,
+        "mean": 0.296667,
+        "stddev": 0.005774,
+        "samples": [
+          0.3,
+          0.3,
+          0.3,
+          0.3,
+          0.3
+        ],
+        "generation_hash": "a2755d10fe5a5a3ec73955b1d4430cf6b1ef3332993c7bca5da7a188c27a87cb",
+        "judge_sample_hashes": [
+          "4a68cc6386a03da402a719e4ab8c5e0f8b0b66664a0377872f1efaa0000d16ef",
+          "35f507622f5f2352a91e1297efae2f219e7dab451080ec45cb1516ce46e0aa69",
+          "fabd2be78bb8924b750ec9896bc8c326c08ee44a6fa86b2bb8e2ef23376f4b9c",
+          "9c27441f274c04f45b85725cbd7d43f027e947760a29a2cb51ac88caa3e36c60",
+          "d74cbc45958d20acf1a97fad4e329db59be435fe3a6753ea8eee15ece1ac9ebd"
+        ],
+        "threshold": 0.7,
+        "reason": "The subject starts with 'Fix' rather than the conventional 'fix:' type prefix, which triggers the cap. The subject is specific and the body explains the cause and user-facing impact.",
+        "judge": {
+          "model_id": "claude-haiku-5-5",
+          "rubric_hash": "c17f2f214cec220ac31af3cfe88a52393c254cea8f9a94fc16e668f668fa88c3"
+        },
+        "judge_usage": {
+          "input_tokens": 35028,
+          "output_tokens": 1638,
+          "cached_tokens": 31968,
+          "wall_ms": 17096
+        },
+        "generation": {
+          "n_planned": 3,
+          "n_drawn": 3,
+          "n_measured": 3,
+          "n_unmeasured": 0,
+          "stopping_reason": "min_reached",
+          "mean": 0.296667,
+          "sd": 0.005774,
+          "judge_sd_mean": 0.007454,
+          "variance_ratio": 0.774618,
+          "variance_ratio_unavailable": null,
+          "n_truncated": 0,
+          "draws": [
+            {
+              "draw_index": 0,
+              "generation_hash": "7fce31f29aa1c785060ba090e8f034999c9cfa5dfcbe9663348eca182641bf0a",
+              "status": "measured",
+              "samples": [
+                0.25,
+                0.3,
+                0.3,
+                0.3,
+                0.3
+              ],
+              "judge_sample_hashes": [
+                "4240cf292a5d5f01eb7b444cad7a6ae2555cd7464efb138b59274165a391f324",
+                "87b85b48f02e73f1c193b24c55f9ae57903c0419ccc1a723c9a964c3a5ebad2d",
+                "ef4ce69723ab1fe0a06c09377429a0b5bcf3fea4a41c686dc9da2dcefbfff4e7",
+                "eee01acd305b3c2aeb68374b11881d650d470628e1e9282d373f056d51e30149",
+                "379b950aa32fd6911ad14ea3f6bbdaf96ec426da6f831ed99b35b06f8f18d4b3"
+              ],
+              "mean": 0.29,
+              "stddev": 0.022361,
+              "stop_reason": "end_turn",
+              "truncated": false,
+              "reported_model": "claude-sonnet-5-6",
+              "usage": {
+                "input_tokens": 6006,
+                "output_tokens": 102,
+                "cached_tokens": 5169,
+                "wall_ms": 2384
+              },
+              "judge_usage": {
+                "input_tokens": 35086,
+                "output_tokens": 1622,
+                "cached_tokens": 32012,
+                "wall_ms": 16337
+              }
+            },
+            {
+              "draw_index": 1,
+              "generation_hash": "ccbf404c11dc3d658b5763b99998fb4d09a18035d5db3da62f49bd9185f0ffa9",
+              "status": "measured",
+              "samples": [
+                0.3,
+                0.3,
+                0.3,
+                0.3,
+                0.3
+              ],
+              "judge_sample_hashes": [
+                "1a1bb4fabd81db16ae7015e505fd36ac9e46012a8acaaa35ac8d2b5abd5c6417",
+                "25d44e8e8e163eb1c5697fb403d5a66d11253d14f3e37f733d9df0ee55a0f7d4",
+                "cc958e4e4ef2c8471fcd6597669bd55c5cb70b0f04bfedee8dde4edfe985595f",
+                "9a9c97a2586c10fafaaa1322f74b27bd78d92f5360e46c2004ab366ac12ffe01",
+                "5d0df5a0e6bbec35a6eb1d50b349ffe904f93943171b1a57003d68e23214aa2d"
+              ],
+              "mean": 0.3,
+              "stddev": 0,
+              "stop_reason": "end_turn",
+              "truncated": false,
+              "reported_model": "claude-sonnet-5-6",
+              "usage": {
+                "input_tokens": 6006,
+                "output_tokens": 100,
+                "cached_tokens": 5169,
+                "wall_ms": 2472
+              },
+              "judge_usage": {
+                "input_tokens": 35074,
+                "output_tokens": 1439,
+                "cached_tokens": 32004,
+                "wall_ms": 16398
+              }
+            },
+            {
+              "draw_index": 2,
+              "generation_hash": "a2755d10fe5a5a3ec73955b1d4430cf6b1ef3332993c7bca5da7a188c27a87cb",
+              "status": "measured",
+              "samples": [
+                0.3,
+                0.3,
+                0.3,
+                0.3,
+                0.3
+              ],
+              "judge_sample_hashes": [
+                "4a68cc6386a03da402a719e4ab8c5e0f8b0b66664a0377872f1efaa0000d16ef",
+                "35f507622f5f2352a91e1297efae2f219e7dab451080ec45cb1516ce46e0aa69",
+                "fabd2be78bb8924b750ec9896bc8c326c08ee44a6fa86b2bb8e2ef23376f4b9c",
+                "9c27441f274c04f45b85725cbd7d43f027e947760a29a2cb51ac88caa3e36c60",
+                "d74cbc45958d20acf1a97fad4e329db59be435fe3a6753ea8eee15ece1ac9ebd"
+              ],
+              "mean": 0.3,
+              "stddev": 0,
+              "stop_reason": "end_turn",
+              "truncated": false,
+              "reported_model": "claude-sonnet-5-6",
+              "usage": {
+                "input_tokens": 6007,
+                "output_tokens": 91,
+                "cached_tokens": 5169,
+                "wall_ms": 2333
+              },
+              "judge_usage": {
+                "input_tokens": 35028,
+                "output_tokens": 1638,
+                "cached_tokens": 31968,
+                "wall_ms": 17096
+              }
+            }
+          ],
+          "suite_case": {
+            "prompt_hash": "2cfabf06645b1b6aa6f34e87356e38a5eb2ecaa01c02f1ed7bc0a73172d0bec6",
+            "grading_hash": "fcb94e8cb51dee351b9c0c64afeb67b27e6029528cbe250c8492b0659e7edb9e",
+            "index": 0,
+            "grading_kind": "rubric"
+          }
+        }
+      }
+    ],
+    "aggregates": {
+      "with_skill": {
+        "case_count": 1,
+        "pass_count": 1,
+        "borderline_count": 0,
+        "mean_score": 0.812,
+        "stddev": null
+      },
+      "baseline": {
+        "case_count": 1,
+        "pass_count": 0,
+        "borderline_count": 0,
+        "mean_score": 0.296667,
+        "stddev": null
+      },
+      "band_rule": "per arm: the sample standard deviation (n-1) of the per-case means across the included cases; the comparison band is the quadrature sum of the two arms; null where an arm has fewer than two included cases"
+    },
+    "fake_tool_calls": {
+      "with_skill": {
+        "count": 0,
+        "draws": 3
+      },
+      "baseline": {
+        "count": 0,
+        "draws": 3
+      }
+    }
+  },
+  "comparison": {
+    "with_skill_score": 0.812,
+    "baseline_score": 0.296667,
+    "delta": 0.515333,
+    "delta_uncertainty": null,
+    "delta_uncertainty_unavailable": "single_case"
+  },
+  "verification_level": "TESTED",
+  "receipt_hash": "cfcc3a5c0966790073eb2321541f9412c0710b9d925c3ee07bacbaa293126747",
+  "economics": {
+    "basis": "metered-equivalent",
+    "surface": "claude-cli",
+    "with_skill": {
+      "call_count": 3,
+      "mean_input_tokens": 11011,
+      "mean_output_tokens": 90,
+      "mean_cost_usd_per_call": 0.022922,
+      "median_wall_ms": 2452,
+      "wall_ms_p25": null,
+      "wall_ms_p75": null,
+      "wall_ms_iqr": null
+    },
+    "baseline": {
+      "call_count": 3,
+      "mean_input_tokens": 6006.33,
+      "mean_output_tokens": 97.67,
+      "mean_cost_usd_per_call": 0.012989,
+      "median_wall_ms": 2384,
+      "wall_ms_p25": null,
+      "wall_ms_p75": null,
+      "wall_ms_iqr": null
+    },
+    "skill_incremental_cost_usd_per_call": 0.009933,
+    "skill_incremental_cost_usd_per_1k_calls": 9.933,
+    "output_tokens_delta": -7.67,
+    "median_wall_ms_delta": 68,
+    "judge_excluded": true,
+    "judge_overhead": {
+      "note": "Measurement overhead imposed by Driftproof, NOT a cost of running the skill. Excluded from every field above. Counted over every draw sent to the judge, each once: the usage its answered judge samples reported, including parse retries, at the frozen judge price. Transport retries and samples that reported no usage are not in it.",
+      "total_cost_usd": 0.026294,
+      "case_rows_measured": 2,
+      "judged_draws_counted": 6,
+      "judged_draws_missing_usage": 0
+    },
+    "notes": {
+      "absolute_cost": "Absolute per-call cost on a CLI surface includes a fixed harness preamble (observed ~25k input tokens on claude-cli, ~11k on codex) that we do not control. It is identical in the with-skill and baseline arms, so it cancels in the Δ figures — read the incremental columns, not the absolute ones.",
+      "cache_pricing": "Cached input tokens are costed at the list input rate (an over-estimate where caching is heavy); cached_tokens is recorded per call so a reader can recompute.",
+      "latency": "observed on subscription CLI surface, indicative"
+    }
+  }
+}

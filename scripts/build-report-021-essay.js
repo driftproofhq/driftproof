@@ -8,6 +8,7 @@ const REL = 'docs/writing/three-releases/index.html';
 const OPEN = '<!--driftproof:report-021-essay-->', CLOSE = '<!--/driftproof:report-021-essay-->';
 const OPEN22 = '<!--driftproof:report-022-essay-->', CLOSE22 = '<!--/driftproof:report-022-essay-->';
 const OPEN23 = '<!--driftproof:report-023-essay-->', CLOSE23 = '<!--/driftproof:report-023-essay-->';
+const OPEN24 = '<!--driftproof:report-024-essay-->', CLOSE24 = '<!--/driftproof:report-024-essay-->';
 function renderEssay(html, root = ROOT) {
   const rows = JSON.parse(fs.readFileSync(path.join(root, 'docs/data/reports.json'), 'utf8')).reports;
   const sentence = rows.find(r => r.number.value === '021').verdict_line.value;
@@ -47,6 +48,20 @@ function renderEssay(html, root = ROOT) {
     if (out.includes(OPEN23)) out = out.replace(new RegExp(OPEN23 + '[\\s\\S]*?' + CLOSE23), block23);
     else if (out.includes(CLOSE22)) out = out.replace(CLOSE22, CLOSE22 + '\n' + block23);
     else throw new Error('Report 023 essay insertion point missing');
+  }
+  // Issue 871: Report 024 follows Report 023, with its headline sentence and its verdicts counted from the page's tables.
+  const r24 = rows.find(r => r.number.value === '024');
+  if (r24) {
+    const s24 = r24.headline_counts.value;
+    const p24 = fs.readFileSync(path.join(root, 'docs/reports/024/index.html'), 'utf8');
+    if (!require('./html-text').htmlToText(p24, {collapse: true}).includes(s24)) throw new Error('Report 024 essay sentence is absent from the page');
+    const read = [...p24.matchAll(/<span class="v v-none">([^<]+)<\/span>/g)].map(m => m[1]);
+    const none = read.filter(x => x === 'no separation detected').length, few = read.filter(x => x === 'not enough draws').length;
+    if (read.length !== 6 || none + few !== 6) throw new Error('Report 024 does not hold six verdicts of the two known kinds');
+    const block24 = OPEN24 + '<p><a href="/reports/024/">Report #024</a>: ' + esc(s24) + ' Its six comparisons read ' + none + ' no separation detected and ' + few + ' not enough draws, on one case per skill, which is not evidence that nothing changed.</p>' + CLOSE24;
+    if (out.includes(OPEN24)) out = out.replace(new RegExp(OPEN24 + '[\\s\\S]*?' + CLOSE24), block24);
+    else if (out.includes(CLOSE23)) out = out.replace(CLOSE23, CLOSE23 + '\n' + block24);
+    else throw new Error('Report 024 essay insertion point missing');
   }
   const reports = RC.numberWord(RC.reportCount(root));
   const kinds = RC.numberWord(new Set(rows.map(r => r.type.value)).size);

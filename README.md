@@ -35,12 +35,11 @@ measures a skill in your repository and writes its receipt. It runs on your
 Claude Code subscription. You need Node.js 22 or later.
 [First run](#first-run) · [Other ways to install](#install) · [Measure your own skill](#quickstart-receipt-for-your-own-skill)
 
-**Latest finding** · [Report 023](https://driftproofhq.com/reports/023/), 20 Dec
-2026: None of the five clearly helped on any of the four models. The line asking
-for one clarifying question made Opus 5.5 worse, and “Less is more” made Opus
-5.5 and Sonnet 5.6 worse. “Don't edit the tests to make them pass” blocked every
-fix of an outdated test on all four. The 5.6 models ran on a newer Claude Code
-(2.1.354, against 2.1.335), so a 5.5 to 5.6 difference is not the model alone.
+**Latest finding** · [Report 024](https://driftproofhq.com/reports/024/), 22 Dec
+2026: With the skill loaded, none of three skills from addyosmani/agent-skills
+scored clearly higher or lower on Claude Opus 5.6 or Claude Sonnet 5.6 than on
+the 5.5 model before it. In 4 of the 6 comparisons the scores varied too much
+between draws to conclude either way.
 
 **Free measurement** · [Send us your skills](https://driftproofhq.com/measure/).
 We'll tell you which ones you can delete on Claude 5. It's free. Anyone can ask,
@@ -49,7 +48,7 @@ not only the author.
 [![driftproof](https://img.shields.io/endpoint?url=https://driftproofhq.com/badges/commit-message-conventions.json)](https://driftproofhq.com)
 live badge for the bundled example, generated from its own receipt.
 
-[All twenty-one reports](#reports) · [driftproofhq.com](https://driftproofhq.com)
+[All twenty-two reports](#reports) · [driftproofhq.com](https://driftproofhq.com)
 
 [Skill badges](https://driftproofhq.com/badges/) · [Can you tell? Every skill](https://driftproofhq.com/can-you-tell/) · [Did the AI change?](https://driftproofhq.com/did-it-change/) · [Inspect these instructions](https://driftproofhq.com/inspect/) · [The AI noticed the sugar pill](https://driftproofhq.com/noticed/) · [Which bar is the fake?](https://driftproofhq.com/spot-the-fake/) · [Every task we gave a skill](https://driftproofhq.com/tasks/) · [Try it yourself](https://driftproofhq.com/try-it/) · [Which section did the work?](https://driftproofhq.com/which-section/) · [Skill or sugar pill?](https://driftproofhq.com/sugar-pill/)
 

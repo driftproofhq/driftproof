@@ -35,6 +35,7 @@ What each other tool measures, and whether it compares a task with the skill and
 
 Every published report, newest first.
 
+- [Report 024](https://driftproofhq.com/reports/024/): The new Opus and Sonnet models, three skills
 - [Report 023](https://driftproofhq.com/reports/023/): One line as the whole CLAUDE.md, or no file
 - [Report 022](https://driftproofhq.com/reports/022/): How the interview is started: the skill, one plain sentence, or nothing
 - [Report 021](https://driftproofhq.com/reports/021/): One line in a Jest rules file made Claude's tests miss bugs
