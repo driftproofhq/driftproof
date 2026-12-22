@@ -36,10 +36,11 @@ Claude Code subscription. You need Node.js 22 or later.
 [First run](#first-run) · [Other ways to install](#install) · [Measure your own skill](#quickstart-receipt-for-your-own-skill)
 
 **Latest finding** · [Report 023](https://driftproofhq.com/reports/023/), 20 Dec
-2026: None of the five clearly helped. Two made Opus 5.5 worse: the line asking
-for one clarifying question, and the “Less is more” line. “make no mistakes”
-scored exactly the same as no file on the coding tasks. On Sonnet 5.5, only the
-tests line made a difference.
+2026: None of the five clearly helped on any of the four models. The line asking
+for one clarifying question made Opus 5.5 worse, and “Less is more” made Opus
+5.5 and Sonnet 5.6 worse. “Don't edit the tests to make them pass” blocked every
+fix of an outdated test on all four. The 5.6 models ran on a newer Claude Code
+(2.1.354, against 2.1.335), so a 5.5 to 5.6 difference is not the model alone.
 
 **Free measurement** · [Send us your skills](https://driftproofhq.com/measure/).
 We'll tell you which ones you can delete on Claude 5. It's free. Anyone can ask,

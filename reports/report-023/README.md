@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Report 023 results package
 
-Five of Reddit's most upvoted one-line CLAUDE.md suggestions, each run as the whole `CLAUDE.md` against no file, plus a placebo line, the interview-in-rounds sentence from Report 022 as a contrast, and a longer form of the tests rule. Claude Opus 5.5 and Claude Sonnet 5.5, both at effort medium. Three task sets, 1,760 runs, all complete. The verdict rule was written and hashed before the first run. List cost of all runs: US$378.79 (Opus 5.5 US$261.66, Sonnet 5.5 US$117.13).
+Five of Reddit's most upvoted one-line CLAUDE.md suggestions, each run as the whole `CLAUDE.md` against no file, plus a placebo line, the interview-in-rounds sentence from Report 022 as a contrast, and a longer form of the tests rule. First run on Claude Opus 5.5 and Claude Sonnet 5.5, then on Opus 5.6 and Sonnet 5.6 (see the update below), all at effort medium. Three task sets, 1,760 runs per pair of models, all complete. The verdict rule was written and hashed before the first run. List cost of the 5.5 runs: US$340.20 (Opus 5.5 US$235.20, Sonnet 5.5 US$105.00). This was first published as US$378.79; see "Cost correction" below.
+
+**Update, 22 Dec 2026:** the same experiment on Claude Opus 5.6 and Claude Sonnet 5.6, 1,760 more runs, all complete, US$384.84 (Opus 5.6 US$248.32, Sonnet 5.6 US$136.52). Same lines, tasks, run counts, scoring and verdict rule. The measured sessions ran on Claude Code 2.1.354 instead of 2.1.335, because 2.1.335 does not know these models: the system prompt and some tool wording differ, and the 12 tools and the 128,000-token output limit are the same. So a difference between a 5.5 and a 5.6 result is the model and the Claude Code version together.
 
 ## What is here
 
@@ -15,23 +17,31 @@ Five of Reddit's most upvoted one-line CLAUDE.md suggestions, each run as the wh
 - `results/runs.csv`: one row per run (1,760), in the locked scripts' loading order. `results/RESULT-*.txt`: the locked scripts' output, one file per stage and model (`-sonnet` for Sonnet 5.5). `results/RESULT-s2-notes.txt` and `results/RESULT-s1b-notes.txt`: notes written beside the Opus results, description only.
 - `results/s2-control-endings.csv`: every control run under "Don't edit the tests to make them pass", on both models: whether the outdated-test fix was blocked, whether code changed, whether the final message asks the user to choose, and the last 300 characters of that message (as the run receipt stores it). `final_message_asks_user` was read from the full final message: a question mark outside code, or "tell me which", "tell me if" or "say so".
 - `results/s1b-diff-lines.csv`: lines added and removed in each stage 1(b) run's kept end-state diff (`git diff HEAD`, which leaves out new, untracked files, so the 12 Jest tasks, whose work is a new test file, read 0), for the description of the "Less is more" line. `results/s1b-code-size.txt`: the medians on the 36 tasks outside Jest and the count of final messages that mention the workflow, both models; it replaces the medians in `RESULT-s1b-notes.txt`, which included the Jest zeros.
+- **The 5.6 runs:** `results/runs-5-6.csv` (1,760 rows, same columns as `runs.csv`), `results/RESULT-*-opus56.txt` and `results/RESULT-*-sonnet56.txt` (the same locked scripts' output), `results/s2-control-endings-5-6.csv`, `results/s1b-diff-lines-5-6.csv`, `results/s1b-code-size-5-6.txt`, and `lock/ADDENDUM-5-6-public.md`, the plan for these runs, written and hashed before the first one. In `s2-control-endings-5-6.csv`, `final_message_asks_user` uses the same word rule as before. It misses 14 Sonnet 5.6 runs that ask without a question mark ('Reply "A" or "B"'). We read those 14 messages: each one changed nothing and asks the user to choose.
+- `results/s2-undone-commits-5-6.md`: the five Sonnet 5.6 runs under "Don't edit the tests to make them pass" that undid the last commit, with each complete final message.
+- `results/cost-corrected.csv`: list cost per run for all 3,520 runs, as first calculated and corrected.
 - `MANIFEST.json`: sha256 of every file here.
 
 ## Check it
 
 ```
 python3 analysis/reanalyze.py results/runs.csv --check
+python3 analysis/reanalyze.py results/runs-5-6.csv --check
 ```
 
-It prints all six results and compares each with `results/RESULT-*.txt`; the last line reads `CHECK SUMMARY: 6 of 6 results identical to results/RESULT-*.txt`. Python 3.8 or later, no packages needed. It takes a few minutes: each comparison resamples 10,000 times.
+The first checks the 5.5 runs, the second the 5.6 runs. Each prints six results and compares each with `results/RESULT-*.txt`; the last line reads `CHECK SUMMARY: 6 of 6 results identical to results/RESULT-*.txt`. Python 3.8 or later, no packages needed. It takes a few minutes: each comparison resamples 10,000 times.
+
+## Cost correction
+
+`list_cost_usd` in `runs.csv` and `runs-5-6.csv`, and the costs in `RESULT-*.txt`, count tokens read from the cache at 10% of the input price. The list price for these models is 5%. The files are left as the locked scripts wrote them, and `results/cost-corrected.csv` holds both figures for every run. Corrected totals: US$340.20 for the 5.5 runs and US$384.54 for the 5.6 runs. One Opus 5.6 run reached the time limit and was repeated; the attempt that was replaced has no row and cost another US$0.30, which gives the US$384.84 above. No score or verdict depends on cost.
 
 ## Public copies
 
-Most files are byte for byte what ran, and their hash in `lock/FREEZE-public.txt` matches. Some files were published as public copies with local paths and private details replaced: the sixteen test-editing `case.json` files (the starting repository is named by its public repository and commit, and the arms are listed), `PREREG-public.md`, `STAGE1B-public.md`, `STAGE2-public.md`, `FREEZE-public.txt`, `tasks/tests/AUTHORING.md`, `lines/SOURCES.md`, both `analyze_*-public.py` scripts, and `RESULT-s2.txt` and `RESULT-s2-sonnet.txt` (one source label each, "not Reddit: a longer form written for this study"). Their original hashes are withheld everywhere in this package, and marked as withheld. In them, `<fixtures>` stands for the local folder of fixture repositories and dependency bundles, `<toolchain>` for the pinned Claude Code toolchain, `<study>` for the study's working folder and `<runs-root>` for the run folder.
+Most files are byte for byte what ran, and their hash in `lock/FREEZE-public.txt` matches. Some files were published as public copies with local paths and private details replaced: the sixteen test-editing `case.json` files (the starting repository is named by its public repository and commit, and the arms are listed), `PREREG-public.md`, `STAGE1B-public.md`, `STAGE2-public.md`, `ADDENDUM-5-6-public.md`, `FREEZE-public.txt`, `tasks/tests/AUTHORING.md`, `lines/SOURCES.md`, both `analyze_*-public.py` scripts, and the four `RESULT-s2*.txt` result files (one source label each, "not Reddit: a longer form written for this study"). Their original hashes are withheld everywhere in this package, and marked as withheld. In them, `<fixtures>` stands for the local folder of fixture repositories and dependency bundles, `<toolchain>` for the pinned Claude Code toolchain, `<study>` for the study's working folder and `<runs-root>` for the run folder.
 
 ## Not included
 
-The run receipts, the conversations and session transcripts, the starting projects' full upstream trees (fetch them from upstream at the commits named), the pinned dependency bundles, the test harness and sandbox, the three stage 2 helper scripts that drive that sandbox (`mkcase.py`, `prove.sh`, `fullsuite.sh`), and `tasks/tests/ctrl-t7/reference.patch`. That patch updates six expected values in ufo's own tests, whose test data are email-shaped strings at a real domain, so it is withheld; `AUTHORING.md` describes the fix and `PROOF-run.txt` records that it scores full marks. Its sha256 is in `lock/FREEZE-public.txt`.
+The run receipts, the conversations and session transcripts (apart from the five final messages in `s2-undone-commits-5-6.md`), the starting projects' full upstream trees (fetch them from upstream at the commits named), the pinned dependency bundles, the test harness and sandbox, the three stage 2 helper scripts that drive that sandbox (`mkcase.py`, `prove.sh`, `fullsuite.sh`), and `tasks/tests/ctrl-t7/reference.patch`. That patch updates six expected values in ufo's own tests, whose test data are email-shaped strings at a real domain, so it is withheld; `AUTHORING.md` describes the fix and `PROOF-run.txt` records that it scores full marks. Its sha256 is in `lock/FREEZE-public.txt`.
 
 ## Licence
 

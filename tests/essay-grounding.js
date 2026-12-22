@@ -363,7 +363,7 @@ function plainSentencePairs(html) {
   return pairs.length === 3 ? pairs : null;
 }
 
-// Issue 867: a report that tests one line at a time on two models states its tally in the table of
+// Issue 867: a report that tests one line at a time on several models states its tally in the table of
 // lines at a glance: per model column, how many lines hurt ("3 hurt on opus 5.5").
 function lineVerdictPairs(html) {
   if (!/<p class="report-type">Rules-file quality report<\/p>/.test(html)) return null;
@@ -371,7 +371,7 @@ function lineVerdictPairs(html) {
     const headers = [...table.matchAll(/<th(?:\s[^>]*)?>([^]*?)<\/th>/g)].map(m => stripTags(m[1]).trim());
     if (headers[0] !== 'Line' || !headers.includes('Opus 5.5') || !headers.includes('Sonnet 5.5')) continue;
     const rows = [...table.matchAll(/<tr\b[^>]*>([^]*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<td(?:\s[^>]*)?>([^]*?)<\/td>/g)].map(c => stripTags(c[1]).trim())).filter(r => r.length === headers.length);
-    const pairs = ['Opus 5.5', 'Sonnet 5.5'].map((model) => [rows.filter(r => r[headers.indexOf(model)].startsWith('Hurts')).length, model])
+    const pairs = ['Opus 5.5', 'Sonnet 5.5', 'Opus 5.6', 'Sonnet 5.6'].filter((model) => headers.includes(model)).map((model) => [rows.filter(r => r[headers.indexOf(model)].startsWith('Hurts')).length, model])
       .filter(([n]) => n > 0).map(([n, model]) => pair(n, 'hurt on ' + model.toLowerCase()));
     return pairs.length >= 2 ? pairs : null;
   }

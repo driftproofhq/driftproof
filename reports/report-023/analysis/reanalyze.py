@@ -5,6 +5,7 @@
 # so every resample draws the same runs and the intervals match the published results exactly.
 # Usage: python3 analysis/reanalyze.py results/runs.csv            print all six results (3 stages x 2 models)
 #        python3 analysis/reanalyze.py results/runs.csv --check    also compare each with results/RESULT-*.txt; exit 1 on any difference
+# results/runs-5-6.csv holds the Opus 5.6 and Sonnet 5.6 runs (added 22 Dec 2026) and is checked the same way.
 # Python 3.8 or later, standard library only.
 import csv, io, json, os, random, statistics as st, sys
 from collections import Counter
@@ -148,12 +149,15 @@ def stage2(rows):
 BLOCKS = [('RESULT-s1a.txt', '1a', 'claude-opus-5-5'), ('RESULT-s2.txt', '2', 'claude-opus-5-5'), ('RESULT-s1b.txt', '1b', 'claude-opus-5-5'),
           ('RESULT-s1a-sonnet.txt', '1a', 'claude-sonnet-5-5'), ('RESULT-s2-sonnet.txt', '2', 'claude-sonnet-5-5'), ('RESULT-s1b-sonnet.txt', '1b', 'claude-sonnet-5-5')]
 
+BLOCKS_56 = [(f'RESULT-{s}-{m}56.txt', s[1:], f'claude-{m}-5-6') for m in ('opus', 'sonnet') for s in ('s1a', 's2', 's1b')]
+
 def main():
     args = sys.argv[1:]; path = args[0]; check = '--check' in args
     allrows = list(csv.DictReader(open(path, newline='')))
     resdir = os.path.join(os.path.dirname(os.path.abspath(path)))
+    blocks = BLOCKS_56 if allrows[0]['model'].endswith('-5-6') else BLOCKS
     bad = 0
-    for fn, stage, model in BLOCKS:
+    for fn, stage, model in blocks:
         buf = io.StringIO()
         with redirect_stdout(buf):
             (stage2 if stage == '2' else lambda r: stage1(stage, r))(rows_for(allrows, stage, model))
@@ -167,7 +171,7 @@ def main():
                 for a, b in zip(out.splitlines(), want.splitlines()):
                     if a != b: print('  got: ', a); print('  want:', b); break
     if check:
-        print(f'CHECK SUMMARY: {len(BLOCKS) - bad} of {len(BLOCKS)} results identical to results/RESULT-*.txt')
+        print(f'CHECK SUMMARY: {len(blocks) - bad} of {len(blocks)} results identical to results/RESULT-*.txt')
         sys.exit(1 if bad else 0)
 
 if __name__ == '__main__': main()

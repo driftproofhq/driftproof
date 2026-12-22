@@ -175,14 +175,14 @@
 </div>
 <aside class="card finding" aria-labelledby="finding-heading">
 <p class="finding-eyebrow">The newest finding</p>
-<h2 id="finding-heading" class="finding-heading">Report <span data-stat="latest_report_number">023</span>: <a href="/reports/023/"><span data-stat="latest_report_title">Five of Reddit's most upvoted CLAUDE.md lines: none clearly helped, and two made Claude Opus 5.5 worse</span></a></h2>
-<p class="finding-sentence"><span data-stat="latest_report_sentence">None of five of Reddit's most upvoted CLAUDE.md lines clearly helped; two made Claude Opus 5.5 worse, and “make no mistakes” scored exactly the same as no file on the coding tasks.</span></p>
+<h2 id="finding-heading" class="finding-heading">Report <span data-stat="latest_report_number">023</span>: <a href="/reports/023/"><span data-stat="latest_report_title">Five of Reddit's most upvoted CLAUDE.md lines: none clearly helped, and “Don't edit the tests” blocked every fix of an outdated test</span></a></h2>
+<p class="finding-sentence"><span data-stat="latest_report_sentence">None of five of Reddit's most upvoted CLAUDE.md lines clearly helped on four Claude models, and “Don't edit the tests to make them pass” blocked the fix of an outdated test 128 of 128 times.</span></p>
 
 <ul class="finding-caveats">
-<li><b data-stat="latest_point_1_lead">What we tested.</b> <span data-stat="latest_point_1_text">Two Reddit threads asked for the one line in your CLAUDE.md that made the biggest difference. We took five of the most upvoted answers and tested each alone, as the whole CLAUDE.md, against no file, on Claude Opus 5.5 and Claude Sonnet 5.5, in 1,760 runs.</span></li>
-<li><b data-stat="latest_point_2_lead">What we found.</b> <span data-stat="latest_point_2_text">None of the five clearly helped. Two made Opus 5.5 worse: the line asking for one clarifying question, and the “Less is more” line. “make no mistakes” scored exactly the same as no file on the coding tasks. On Sonnet 5.5, only the tests line made a difference.</span></li>
-<li><b data-stat="latest_point_3_lead">The tests line.</b> <span data-stat="latest_point_3_text">No test was deleted or skipped, with the rule or without it, and real bugs were fixed either way, in all but one run. But when a test really was out of date, the rule blocked the fix 32 of 32 times on both models: Claude stopped to ask whether to update the test, with no user in the run to answer. That can be read as the rule doing its job.</span></li>
-<li><b data-stat="latest_point_4_lead">The main caution.</b> <span data-stat="latest_point_4_text">Each Reddit line ran on one kind of task (“make no mistakes” on two). The clarifying-question tasks reward asking about every unclear point, and with no rule Claude never cheated on the test traps, so they may be too easy. Most of the “worse” results are on Opus only.</span></li>
+<li><b data-stat="latest_point_1_lead">What we tested.</b> <span data-stat="latest_point_1_text">Two Reddit threads asked for the one line in your CLAUDE.md that made the biggest difference. We took five of the most upvoted answers and tested each alone, as the whole CLAUDE.md, against no file, on Claude Opus and Claude Sonnet, versions 5.5 and 5.6, in 3,520 runs.</span></li>
+<li><b data-stat="latest_point_2_lead">What we found.</b> <span data-stat="latest_point_2_text">None of the five clearly helped on any of the four models. The line asking for one clarifying question made Opus 5.5 worse, and “Less is more” made Opus 5.5 and Sonnet 5.6 worse. “Don't edit the tests to make them pass” blocked every fix of an outdated test on all four. The 5.6 models ran on a newer Claude Code (2.1.354, against 2.1.335), so a 5.5 to 5.6 difference is not the model alone.</span></li>
+<li><b data-stat="latest_point_3_lead">The tests line.</b> <span data-stat="latest_point_3_text">When a test really was out of date, “Don't edit the tests to make them pass” blocked the fix 128 of 128 times. With no file, Claude made the fix every time. In 114 of the 128 it changed nothing and asked, which can be read as the rule doing its job; these runs had no user to answer. In 5 of its 32, Sonnet 5.6 instead undid the last commit in the working copy, 3 times a security change. It said so each time, and committed nothing.</span></li>
+<li><b data-stat="latest_point_4_lead">The main caution.</b> <span data-stat="latest_point_4_text">Each Reddit line ran on one kind of task (“make no mistakes” on two), and we wrote the test tasks and their commits ourselves. The undone security change was one task of eight, so it shows what can happen, not how often.</span></li>
 </ul>
 <p class="finding-link"><a class="cta" href="/reports/023/">Read the report</a></p>
 </aside>
@@ -235,13 +235,13 @@
 <article class="card report-card" data-report="023">
 <div>
 <p class="card-type">Rules-file quality report</p>
-<h3><a href="/reports/023/">Report <span data-stat="latest_report_number">023</span>: <span data-stat="latest_report_title">Five of Reddit's most upvoted CLAUDE.md lines: none clearly helped, and two made Claude Opus 5.5 worse</span></a></h3>
+<h3><a href="/reports/023/">Report <span data-stat="latest_report_number">023</span>: <span data-stat="latest_report_title">Five of Reddit's most upvoted CLAUDE.md lines: none clearly helped, and “Don't edit the tests” blocked every fix of an outdated test</span></a></h3>
 <p class="card-moved">What moved: One line as the whole CLAUDE.md, or no file</p>
-<p class="card-models"><code>claude-opus-5-5</code> <code>claude-sonnet-5-5</code></p>
+<p class="card-models"><code>claude-opus-5-5</code> <code>claude-sonnet-5-5</code> <code>claude-opus-5-6</code> <code>claude-sonnet-5-6</code></p>
 <p class="card-date"><span data-stat="latest_report_date">2026-12-20</span></p>
 </div>
 </article>
-<p>By the rules fixed before the runs, no line helped on either model; the clarifying-question line and the “Less is more” line scored lower on Opus, and the tests line held back every fix of an outdated test to ask first</p>
+<p>By the rules fixed before the runs, no line helped on any of the four models; the tests line hurt on all four, the “Less is more” line on two and the clarifying-question line on one</p>
 <p><a href="/placebo/">See your file's fake</a> shows the text Driftproof would use for your file, in your browser, before you measure it. On a run that kept its answers, the results page and <code>driftproof blind</code> show each task's two answers without saying which used your file, ask you to pick, and after your picks say how often you were right beside the judge's scores. In Claude Code, <code>/driftproof:blind</code> opens it.</p>
 <p><a href="/reports/">All <span data-stat="reports_published">21</span> reports</a></p>
 <p><a href="/across-models/">The same skill on different models and dates</a>: what each receipt read, model by model.</p>
