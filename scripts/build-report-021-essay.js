@@ -56,9 +56,9 @@ function renderEssay(html, root = ROOT) {
     const p24 = fs.readFileSync(path.join(root, 'docs/reports/024/index.html'), 'utf8');
     if (!require('./html-text').htmlToText(p24, {collapse: true}).includes(s24)) throw new Error('Report 024 essay sentence is absent from the page');
     const read = [...p24.matchAll(/<span class="v v-none">([^<]+)<\/span>/g)].map(m => m[1]);
-    const none = read.filter(x => x === 'no separation detected').length, few = read.filter(x => x === 'not enough draws').length;
+    const none = read.filter(x => x === 'no separation detected').length, few = read.filter(x => x === 'too much variation to tell').length;
     if (read.length !== 6 || none + few !== 6) throw new Error('Report 024 does not hold six verdicts of the two known kinds');
-    const block24 = OPEN24 + '<p><a href="/reports/024/">Report #024</a>: ' + esc(s24) + ' Its six comparisons read ' + none + ' no separation detected and ' + few + ' not enough draws, on one case per skill, which is not evidence that nothing changed.</p>' + CLOSE24;
+    const block24 = OPEN24 + '<p><a href="/reports/024/">Report #024</a>: ' + esc(s24) + ' Its six comparisons read ' + none + ' no separation detected and ' + few + ' too much variation to tell, on one case per skill, which is not evidence that nothing changed.</p>' + CLOSE24;
     if (out.includes(OPEN24)) out = out.replace(new RegExp(OPEN24 + '[\\s\\S]*?' + CLOSE24), block24);
     else if (out.includes(CLOSE23)) out = out.replace(CLOSE23, CLOSE23 + '\n' + block24);
     else throw new Error('Report 024 essay insertion point missing');
