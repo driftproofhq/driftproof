@@ -105,6 +105,10 @@ export function receiptFiles(root = ROOT) {
       if (path.relative(root, f) === 'receipts/report-016/manifest.json') continue;
       // Issue 765: the canary manifest lists receipts and is not one; a plot of it would read "refused".
       if (path.relative(root, f) === 'receipts/canary/manifest.json') continue;
+      // A run's raw transcripts are not receipts either. Report 020 keeps them under `work/transcripts/`, two
+      // 64-character digests deep: their plots read "refused", no page used one, and at up to 241 characters
+      // their names stopped every Windows checkout of this repository.
+      if (path.relative(root, f).split(path.sep).includes('transcripts')) continue;
       out.push(f);
     }
   })(path.join(root, 'receipts'));
