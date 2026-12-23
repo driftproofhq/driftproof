@@ -75,6 +75,11 @@ const LAYERS = [
     commit: 'a3c5d81cc733ffc47b8c694b88f5981bab6422bf',
     what: 'spec 161: build-head-tags.js render again, dateModified read from docs/data/page-dates.json',
   },
+  {
+    id: 'v1.5',
+    commit: '0e59bfd4d7a0378e1046df52e9cc9d4859cffac0',
+    what: 'report-005-cost-direction.js by way of report-corrections.js applyToPage: the leave-one-task-out and cached-input note and entry, then build-head-tags.js render again',
+  },
 ];
 
 function argValue(argv, name) {
@@ -143,7 +148,7 @@ async function rebuildReport005(argv) {
   if (!fs.existsSync(file)) throw new Error(`the render did not write ${path.join(outArg, PAGE)}`);
   const edit = (fn) => fs.writeFileSync(file, fn(fs.readFileSync(file, 'utf8')));
   const done = (layer, note) => console.log(`  layer ${layer.id} (${layer.commit.slice(0, 8)}): ${note}`);
-  const [wording, v11, v12, v13, site, v14, dates] = LAYERS;
+  const [wording, v11, v12, v13, site, v14, dates, v15] = LAYERS;
 
   // Record wording. The v1.3 entry names what the page reads and what the renderer
   // now writes; both strings are read from it, and the renderer's must be NOISE_CELL.
@@ -174,10 +179,12 @@ async function rebuildReport005(argv) {
 
   edit((html) => headTags.render(html, REL));
   done(site, 'applied');
-  edit((html) => corrections.applyToPage(html, '005', {}));
+  edit((html) => corrections.applyToPage(html, '005', { interimOnly: true }));
   done(v14, 'applied');
   edit((html) => headTags.render(html, REL));
   done(dates, 'applied');
+  edit((html) => headTags.render(corrections.applyToPage(html, '005', {}), REL));
+  done(v15, 'applied');
   console.log(`rebuilt: ${path.join(outArg, PAGE)}`);
 }
 

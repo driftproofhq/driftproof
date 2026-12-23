@@ -110,7 +110,9 @@ marginal cost of a skill firing, and Report #005 found the dominant cost driver 
 not the skill's own text but the input it causes the model to pull in: across those
 30 cells the input delta tracks cost at `r = +0.92` while the skill's own length
 tracks it at only `r = +0.33`, and one 738-token skill drew 34× its own size in
-extra input. Identical token deltas also price very differently across substrates —
+extra input. That prices cached input at the full list rate; with cached input left
+out, uncached input tracks cost at `r = +0.70`, still the closest of the three across
+the 30 cells. Identical token deltas also price very differently across substrates —
 the same skill at near-identical deltas costs 3.3× more on `claude-fable-5` than on
 `claude-sonnet-5`, which is exactly their input-rate ratio in the frozen snapshot.
 
@@ -1155,6 +1157,10 @@ output), spanning eleven published report types, the newest being plain-sentence
   published): their lifts rest on single-draw baselines since shown
   unstable. Cause-agnostic, no corrected figures offered, and the cost-driver and
   substrate-disagreement findings below are unaffected.*
+  *The v1.5 entry says how firmly the cost directions hold: 3 of the 7
+  cells where the skill was cheaper, 2 of the 4 savings among them, turn dearer when one
+  task is left out, as Signal Intelligence Systems Ltd found, and 4 of 30 cells reverse
+  when cached input is left out. It also qualifies the cost-driver finding.*
 - **[Report #006](https://driftproofhq.com/reports/006/)** — *revision drift*: the pinned skill revision against the one
   upstream ships today, on a held substrate. **The reuse premise was tested and
   refused: 3 of 3 cells returned no verdict**, each blocked by its own baseline

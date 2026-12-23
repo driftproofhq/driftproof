@@ -20,6 +20,8 @@
 //   - Report 008, after that: its title, which read a separation across the release, corrected in
 //     its <h1>, and one dated entry saying what the title said and what the receipts hold (issue
 //     582, spec 031 A-031-34). `stripInterimLines` puts the first title back exactly.
+//   - Report 005, after its entry: one more note and one more entry, on how firmly the receipts hold
+//     each cost direction (scripts/report-005-cost-direction.js, which computes and words both).
 //   - Report 011: its title, which said release day, corrected in its <h1>, and one dated entry
 //     after its Amendment 1 saying what the title said, what is true and the source (issue 8, spec
 //     161 A-161-2). With Report 008's title, the places this script replaces bytes rather than
@@ -506,13 +508,23 @@ function stripRetitle(html) {
 // own fixed point: the note put back takes its marker, and a note taken out lets the next use take it. A
 // page without markers (one a report generator hands in before its chrome) is left as it was.
 const terms = require('./glossary-terms.js');
+const costDirection = require('./report-005-cost-direction.js');
+const COST_DIRECTION_ON = '005';
 const marked = (html) => String(html).includes(terms.TERM_OPEN);
 
 function applyToPage(html, n, opts = {}) {
   const out = n === RETITLE_ON ? applyRetitle(html)
     : !NOTE_ON.includes(n) ? html
-      : n === LOST_DRAW_ON ? apply008(html, opts) : applyInterim(html, n, opts);
+      : n === LOST_DRAW_ON ? apply008(html, opts)
+        : n === COST_DIRECTION_ON ? apply005(html, opts) : applyInterim(html, n, opts);
   return marked(html) ? terms.applyTerms(out) : out;
+}
+
+// `interimOnly` stops at the note and entry of 2026-10-03: scripts/rebuild-report-005.js replays the
+// two as the separate layers they were.
+function apply005(html, opts) {
+  const interim = applyInterim(html, COST_DIRECTION_ON, opts);
+  return opts.interimOnly ? interim : costDirection.apply(interim);
 }
 
 function applyInterim(html, n, opts) {
@@ -556,7 +568,8 @@ function looseStrip(html) {
 function stripInterimLines(html, n, opts) {
   if (n === RETITLE_ON) return stripRetitle(html);
   // Report 008's title entry and its <h1> go first, so the lost-draw entry before it is the last.
-  const candidate = looseStrip(n === LOST_DRAW_ON ? unTitle008(html) : html);
+  // Report 005's cost-direction note and entry go first for the same reason.
+  const candidate = looseStrip(n === LOST_DRAW_ON ? unTitle008(html) : n === COST_DIRECTION_ON ? costDirection.strip(html) : html);
   if (candidate === html) return html;
   try {
     const o = opts || (n === '007' ? cellsFor007() : n === LOST_DRAW_ON ? cellsFor008() : {});
@@ -623,7 +636,7 @@ function main(argv = process.argv.slice(2)) {
     console.error(`not as written - run: node scripts/report-corrections.js\n  ${stale.join('\n  ')}`);
     return 1;
   }
-  console.log(check ? `${NOTE_ON.length} report pages and the Report 001 mirror carry spec 161's notes, Report ${LOST_DRAW_ON} its lost-draw entry and corrected title, and Report ${RETITLE_ON} its corrected title` : `spec 161's notes written on ${NOTE_ON.length} report pages and the Report 001 mirror, Report ${LOST_DRAW_ON}'s lost-draw entry and corrected title, and Report ${RETITLE_ON}'s corrected title`);
+  console.log(check ? `${NOTE_ON.length} report pages and the Report 001 mirror carry spec 161's notes, Report ${COST_DIRECTION_ON} its cost-direction note and entry, Report ${LOST_DRAW_ON} its lost-draw entry and corrected title, and Report ${RETITLE_ON} its corrected title` : `spec 161's notes written on ${NOTE_ON.length} report pages and the Report 001 mirror, Report ${COST_DIRECTION_ON}'s cost-direction note and entry, Report ${LOST_DRAW_ON}'s lost-draw entry and corrected title, and Report ${RETITLE_ON}'s corrected title`);
   return 0;
 }
 
